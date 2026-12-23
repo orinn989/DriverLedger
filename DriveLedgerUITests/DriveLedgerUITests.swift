@@ -17,7 +17,7 @@ final class DriveLedgerUITests: XCTestCase {
     let toggle = app.switches["demoToggle"]
     XCTAssertTrue(toggle.waitForExistence(timeout: 5))
     if toggle.value as? String == "1" {
-      toggle.tap()
+      setSwitch(toggle, on: false)
     }
 
     tabs.buttons["Tổng quan"].tap()
@@ -48,9 +48,20 @@ final class DriveLedgerUITests: XCTestCase {
 
     settings.tap()
     XCTAssertEqual(toggle.value as? String, "1")
-    toggle.tap()
+    setSwitch(toggle, on: false)
     tabs.buttons["Tổng quan"].tap()
     XCTAssertTrue(enableDemo.waitForExistence(timeout: 5))
     XCTAssertFalse(demoBanner.exists)
+  }
+
+  /// Taps the trailing control of a Form row, because the row's center is the label.
+  @MainActor
+  private func setSwitch(_ toggle: XCUIElement, on: Bool) {
+    let expected = on ? "1" : "0"
+    toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+    let changed = NSPredicate(format: "value == %@", expected)
+    let result = XCTWaiter().wait(
+      for: [XCTNSPredicateExpectation(predicate: changed, object: toggle)], timeout: 5)
+    XCTAssertEqual(result, .completed)
   }
 }
