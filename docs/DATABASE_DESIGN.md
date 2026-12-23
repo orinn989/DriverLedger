@@ -1,0 +1,21 @@
+# Database design
+
+Phase 1 represents ledger data as Swift value types. The live repository returns an empty snapshot. Demo records are generated in memory with stable identifiers within the fixture. `UserDefaults` stores only the demo preference.
+
+## Phase 2 schema proposal
+
+| Record | Initial persistence fields |
+| --- | --- |
+| Trip | Stable UUID, status and platform codes, pickup and destination text, timestamps, optional distance, gross fare, tip, commission and additional expense in whole VND |
+| Transaction | Stable UUID, income or expense code, description, date, amount in whole VND |
+| Later records | Vehicles, custom categories, receipt references, reminder settings, and payment settlements as their features arrive |
+
+Create an explicit SwiftData `VersionedSchema` for the first disk store. Add migration stages and fixture stores when the schema changes. Store canonical UUIDs and enum codes in first-class columns. Map and validate rows at the repository boundary. Surface store-open and save errors. Keep an existing store available for recovery if initialization or migration fails.
+
+For initial CRUD and import operations, make lookup and upsert by UUID part of the same repository operation. Give records modification metadata before adding sync. Implement deterministic reconciliation for competing edits and duplicate logical identifiers before enabling cross-device writes.
+
+## Future iCloud configuration
+
+Start Phase 2 with an explicitly local SwiftData configuration. Before Phase 8, validate the schema against SwiftData and CloudKit restrictions, including optional relationships and default values or optionality for persisted attributes. The app will enforce logical identity because CloudKit cannot enforce SwiftData's uniqueness option. Store receipts as files with record references and design their sync path separately. [Apple's SwiftData sync guide](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices)
+
+Phase 8 will need a registered bundle ID, an Apple Developer team, the iCloud capability with a configured private CloudKit container, and the applicable background notification capability. Verify local records remain readable while offline or signed out. Show sync status and timestamp only when observable from supported APIs. Validate eventual delivery, conflicts, and duplicate behavior on two signed-in devices before shipping.

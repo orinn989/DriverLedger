@@ -1,0 +1,97 @@
+import SwiftUI
+import UIKit
+
+private enum AppTab: Hashable {
+  case dashboard, trips, transactions, reports, settings
+}
+
+@MainActor
+struct AppCoordinator: View {
+  @AppStorage("DriveLedgerDemoEnabled") private var demoEnabled = false
+  @State private var tab: AppTab = .dashboard
+  @State private var reloadCount = 0
+  @State private var ledger: LedgerViewModel
+
+  init(environment: AppEnvironment) {
+    _ledger = State(initialValue: LedgerViewModel(environment: environment))
+  }
+
+  var body: some View {
+    let request = LoadRequest(demoEnabled: demoEnabled, reloadCount: reloadCount)
+
+    TabView(selection: $tab) {
+      NavigationStack {
+        ledgerContent { presentation in
+          DashboardView(
+            presentation: presentation, demoEnabled: demoEnabled,
+            enableDemo: { demoEnabled = true }, showReports: { tab = .reports }
+          )
+        }
+        .navigationTitle("Tổng quan")
+      }
+      .tabItem { Label("Tổng quan", systemImage: "square.grid.2x2") }
+      .tag(AppTab.dashboard)
+
+      NavigationStack {
+        ledgerContent { presentation in
+          TripsView(trips: presentation.trips, demoEnabled: demoEnabled)
+        }
+        .navigationTitle("Chuyến xe")
+      }
+      .tabItem { Label("Chuyến xe", systemImage: "car.side") }
+      .tag(AppTab.trips)
+
+      NavigationStack {
+        ledgerContent { presentation in
+          TransactionsView(transactions: presentation.transactions, demoEnabled: demoEnabled)
+        }
+        .navigationTitle("Thu chi")
+      }
+      .tabItem { Label("Thu chi", systemImage: "wallet.bifold") }
+      .tag(AppTab.transactions)
+
+      NavigationStack {
+        ledgerContent { presentation in
+          ReportsView(presentation: presentation, demoEnabled: demoEnabled)
+        }
+        .navigationTitle("Báo cáo")
+      }
+      .tabItem { Label("Báo cáo", systemImage: "chart.bar.xaxis") }
+      .tag(AppTab.reports)
+
+      NavigationStack {
+        SettingsView(demoEnabled: $demoEnabled)
+          .navigationTitle("Cá nhân")
+      }
+      .tabItem { Label("Cá nhân", systemImage: "person.crop.circle") }
+      .tag(AppTab.settings)
+    }
+    .id(demoEnabled)
+    .tint(LedgerStyle.tint)
+    .environment(\.locale, LedgerFormat.locale)
+    .environment(\.calendar, LedgerCalendar.vietnam)
+    .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
+    .task(id: request) {
+      await ledger.load(demoEnabled: request.demoEnabled)
+    }
+    .onReceive(
+      NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)
+    ) { _ in
+      reloadCount += 1
+    }
+  }
+
+  private func ledgerContent<Content: View>(
+    @ViewBuilder _ content: @escaping (LedgerPresentation) -> Content
+  ) -> some View {
+    LedgerStateView(
+      state: ledger.demoEnabled == demoEnabled ? ledger.state : .loading,
+      retry: { reloadCount += 1 }, content: content
+    )
+  }
+
+  private struct LoadRequest: Equatable {
+    let demoEnabled: Bool
+    let reloadCount: Int
+  }
+}

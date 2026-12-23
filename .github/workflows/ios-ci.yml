@@ -1,0 +1,40 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Build and test on Xcode
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Identify the Xcode toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun simctl list devices available
+      - name: Run Swift validation and domain tests
+        run: scripts/validate_swift.sh
+      - name: Build for Simulator
+        run: scripts/build_ios.sh simulator
+      - name: Run iPhone Simulator smoke test
+        run: scripts/test_ios.sh
+      - name: Upload XCTest results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: build/test-results/*.xcresult
+          if-no-files-found: ignore
