@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
   name: "DriveLedger",
-  platforms: [.iOS(.v17)],
+  platforms: [.iOS(.v17), .macOS(.v14)],
   products: [.library(name: "DriveLedgerDomain", targets: ["DriveLedgerDomain"])],
   targets: [
     .target(name: "DriveLedgerDomain"),

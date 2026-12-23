@@ -17,7 +17,7 @@ Linux executes lint, Swift source parsing, portable XCTest, and type-checking fo
 
 ## macOS
 
-Install Xcode 16 or newer and an iOS Simulator runtime. Select Xcode as the active developer directory and finish Xcode's first-launch setup. Open `DriveLedger.xcodeproj` and select the shared **DriveLedger** scheme. See [Build and signing](BUILD_IOS.md) for the scripts and plugin workflow.
+Install Xcode 16 or newer and an iOS Simulator runtime. The Swift package targets macOS 14 or newer for host-side verification and the app targets iOS 17 or newer. Select Xcode as the active developer directory and finish Xcode's first-launch setup. Open `DriveLedger.xcodeproj` and select the shared **DriveLedger** scheme. See [Build and signing](BUILD_IOS.md) for the scripts and plugin workflow.
 
 ## Permissions
 
