@@ -13,7 +13,7 @@ The scripts use a generic simulator build destination and select an available iP
 
 ## GitHub Actions
 
-Pushes to `main`, pull requests, and manual dispatch run [iOS CI](../.github/workflows/ios-ci.yml) on a hosted macOS runner. The workflow validates Swift, builds for iOS Simulator, runs the UI test, and uploads its XCTest result bundle. A green Xcode build step is the evidence of a real iOS build. See the [macOS runner toolchain and runtimes](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md).
+Pushes to `main`, pull requests, and manual dispatch run [iOS CI](../.github/workflows/ios-ci.yml) on a hosted macOS runner. The workflow defaults to `macos-26` and offers `macos-15` for a manual retry. It validates Swift, builds for iOS Simulator, runs the UI test, and uploads its XCTest result bundle. A green Xcode build step is the evidence of a real iOS build. [GitHub-hosted runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
 ## Simulator Browser
 
