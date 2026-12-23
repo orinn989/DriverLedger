@@ -9,7 +9,7 @@ Install Swift 6 using [Swift.org's Ubuntu instructions](https://www.swift.org/in
 ```bash
 swift --version
 swift format --version
-swift format format --in-place --recursive Package.swift Sources Tests DriveLedger DriveLedgerUITests
+swift format format --in-place --recursive Package.swift Sources Tests DriveLedger DriveLedgerTests DriveLedgerUITests
 scripts/validate_swift.sh
 ```
 

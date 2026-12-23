@@ -15,7 +15,7 @@
 
 ## Phase 2 sequence
 
-Status: steps 1 to 4 are implemented, with step 1 verified on macOS CI. Steps 2 to 4 await Xcode CI. Steps 5 and 6 remain.
+Status: steps 1 to 4 are implemented, with step 1 verified on macOS CI. Steps 2 to 4 await Xcode CI. Step 5 tests are in `DriveLedgerTests` and await Xcode CI. Step 6 remains.
 
 1. Verify the baseline on the macOS CI workflow and resolve iOS compiler or Simulator issues surfaced there.
 2. Define the first SwiftData versioned schema for trips and standalone transactions. Choose explicit field defaults and document the model-to-domain mapping.

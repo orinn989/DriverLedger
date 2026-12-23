@@ -22,6 +22,16 @@
                ReferencedContainer="container:DriveLedger.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry buildForTesting="YES" buildForRunning="NO"
+                           buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="NO">
+            <BuildableReference
+               BuildableIdentifier="primary"
+               BlueprintIdentifier="C0DE00000000000000000001"
+               BuildableName="DriveLedgerTests.xctest"
+               BlueprintName="DriveLedgerTests"
+               ReferencedContainer="container:DriveLedger.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction buildConfiguration="Debug"
@@ -35,6 +45,15 @@
                BlueprintIdentifier="7F7BFFED8E91647E40C4AA92"
                BuildableName="DriveLedgerUITests.xctest"
                BlueprintName="DriveLedgerUITests"
+               ReferencedContainer="container:DriveLedger.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference skipped="NO" parallelizable="NO">
+            <BuildableReference
+               BuildableIdentifier="primary"
+               BlueprintIdentifier="C0DE00000000000000000001"
+               BuildableName="DriveLedgerTests.xctest"
+               BlueprintName="DriveLedgerTests"
                ReferencedContainer="container:DriveLedger.xcodeproj">
             </BuildableReference>
          </TestableReference>

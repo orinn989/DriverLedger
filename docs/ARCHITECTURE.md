@@ -10,6 +10,7 @@ DriveLedger uses a native iOS 17 app and a local Swift 6 package. SwiftPM lets t
 | `DriveLedger/Core/DesignSystem` | Adaptive colors, cards, shared view states, and Vietnamese presentation labels |
 | `DriveLedger/Features` | Dashboard, trips, transactions, reports, and settings screens |
 | `Tests/DriveLedgerDomainTests` | Portable XCTest suite |
+| `DriveLedgerTests` | Hosted XCTest bundle for the SwiftData repository, run by the shared scheme |
 | `DriveLedgerUITests` | Xcode Simulator test for navigation and the demo lifecycle |
 
 `ProductionEnvironment.swift` builds the production `AppEnvironment` from the SwiftData container; if the store cannot open, live reads fail with a retryable error and the store file stays untouched. `AppEnvironment` supplies an async `LedgerRepository` and a clock to the main-actor `LedgerViewModel`. The selected repository returns a value snapshot. The model captures the reference date before the read, validates snapshot identifiers, and prepares reports for the displayed periods. SwiftUI views render the same presentation model across tabs. Changing the mode restarts the async load and resets record navigation so a previous demo detail cannot persist into the live view.

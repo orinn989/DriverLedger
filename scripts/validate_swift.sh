@@ -15,13 +15,13 @@ if ! swift format --version >/dev/null 2>&1; then
 fi
 
 echo "Checking Swift formatting and lint rules"
-swift format lint --strict --recursive Package.swift Sources Tests DriveLedger DriveLedgerUITests
+swift format lint --strict --recursive Package.swift Sources Tests DriveLedger DriveLedgerTests DriveLedgerUITests
 
 echo "Parsing app and iOS test source with Debug code enabled"
 sources=()
 while IFS= read -r -d '' source; do
     sources+=("$source")
-done < <(find DriveLedger DriveLedgerUITests -name '*.swift' -print0)
+done < <(find DriveLedger DriveLedgerTests DriveLedgerUITests -name '*.swift' -print0)
 swiftc -frontend -parse -D DEBUG -swift-version 6 "${sources[@]}"
 
 echo "Building the domain package and running XCTest"

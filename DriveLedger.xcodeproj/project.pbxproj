@@ -114,10 +114,25 @@
 			isa = PBXBuildFile;
 			fileRef = A1B2C3D4E5F60718293A4B14 /* ProductionEnvironment.swift */;
 		};
+		C0DE00000000000000000004 /* LedgerRepositoryTests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = C0DE00000000000000000003 /* LedgerRepositoryTests.swift */;
+		};
+		C0DE0000000000000000000F /* DriveLedgerDomain in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = C0DE0000000000000000000E /* DriveLedgerDomain */;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		A703FBEF231B2285DC56E13C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 963E09D3E5FA9646EF67CDEF;
+			remoteInfo = DriveLedger;
+		};
+		C0DE0000000000000000000A /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
 			proxyType = 1;
@@ -297,6 +312,19 @@
 			path = ProductionEnvironment.swift;
 			sourceTree = "<group>";
 		};
+		C0DE00000000000000000003 /* LedgerRepositoryTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LedgerRepositoryTests.swift;
+			sourceTree = "<group>";
+		};
+		C0DE00000000000000000002 /* DriveLedgerTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = DriveLedgerTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -312,6 +340,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE00000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0DE0000000000000000000F /* DriveLedgerDomain in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -451,6 +487,7 @@
 			children = (
 				0EA911ADE53DF090F844C547 /* DriveLedger.app */,
 				AE44FC325AE440181A717AA5 /* DriveLedgerUITests.xctest */,
+				C0DE00000000000000000002 /* DriveLedgerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -460,8 +497,17 @@
 			children = (
 				24AC74D7FB3DFF265B58D3F8 /* DriveLedger */,
 				384165914ADBF0CDAE9909E6 /* DriveLedgerUITests */,
+				C0DE00000000000000000005 /* DriveLedgerTests */,
 				FBDC4F23F93125BBEEAE800C /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		C0DE00000000000000000005 /* DriveLedgerTests */ = {
+			isa = PBXGroup;
+			children = (
+				C0DE00000000000000000003 /* LedgerRepositoryTests.swift */,
+			);
+			path = DriveLedgerTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -505,6 +551,26 @@
 			productReference = AE44FC325AE440181A717AA5 /* DriveLedgerUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		C0DE00000000000000000001 /* DriveLedgerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0DE0000000000000000000B /* Build configuration list for DriveLedgerTests */;
+			buildPhases = (
+				C0DE00000000000000000006 /* Sources */,
+				C0DE00000000000000000007 /* Frameworks */,
+				C0DE00000000000000000008 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = (
+				C0DE00000000000000000009 /* PBXTargetDependency */,
+			);
+			name = DriveLedgerTests;
+			packageProductDependencies = (
+				C0DE0000000000000000000E /* DriveLedgerDomain */,
+			);
+			productName = DriveLedgerTests;
+			productReference = C0DE00000000000000000002 /* DriveLedgerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -516,6 +582,7 @@
 				TargetAttributes = {
 					963E09D3E5FA9646EF67CDEF = { CreatedOnToolsVersion = 16.0; };
 					7F7BFFED8E91647E40C4AA92 = { CreatedOnToolsVersion = 16.0; TestTargetID = 963E09D3E5FA9646EF67CDEF; };
+					C0DE00000000000000000001 = { CreatedOnToolsVersion = 16.0; TestTargetID = 963E09D3E5FA9646EF67CDEF; };
 				};
 			};
 			buildConfigurationList = 614471660AA131A99883C67C /* Build configuration list for project */;
@@ -533,6 +600,7 @@
 			targets = (
 				963E09D3E5FA9646EF67CDEF /* DriveLedger */,
 				7F7BFFED8E91647E40C4AA92 /* DriveLedgerUITests */,
+				C0DE00000000000000000001 /* DriveLedgerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -548,6 +616,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EDFCB02013E97AF4E4D378BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0DE00000000000000000008 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -595,6 +670,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0DE00000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0DE00000000000000000004 /* LedgerRepositoryTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -602,6 +685,11 @@
 			isa = PBXTargetDependency;
 			target = 963E09D3E5FA9646EF67CDEF /* DriveLedger */;
 			targetProxy = A703FBEF231B2285DC56E13C /* PBXContainerItemProxy */;
+		};
+		C0DE00000000000000000009 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 963E09D3E5FA9646EF67CDEF /* DriveLedger */;
+			targetProxy = C0DE0000000000000000000A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -702,6 +790,36 @@
 			};
 			name = Release;
 		};
+		C0DE0000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.driveledger.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DriveLedger.app/DriveLedger";
+			};
+			name = Debug;
+		};
+		C0DE0000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.driveledger.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DriveLedger.app/DriveLedger";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -732,6 +850,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C0DE0000000000000000000B /* Build configuration list for DriveLedgerTests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0DE0000000000000000000C /* Debug */,
+				C0DE0000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -743,6 +870,11 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		9120580E94F134CB7C9F27CD /* DriveLedgerDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 582681C2EAE02B3F3D399C0C /* DriveLedger local package */;
+			productName = DriveLedgerDomain;
+		};
+		C0DE0000000000000000000E /* DriveLedgerDomain */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 582681C2EAE02B3F3D399C0C /* DriveLedger local package */;
 			productName = DriveLedgerDomain;
