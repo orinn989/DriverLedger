@@ -98,6 +98,22 @@
 			isa = PBXBuildFile;
 			productRef = 9120580E94F134CB7C9F27CD /* DriveLedgerDomain */;
 		};
+		A1B2C3D4E5F60718293A4B01 /* LedgerSchema.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A1B2C3D4E5F60718293A4B11 /* LedgerSchema.swift */;
+		};
+		A1B2C3D4E5F60718293A4B02 /* SwiftDataLedgerRepository.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A1B2C3D4E5F60718293A4B12 /* SwiftDataLedgerRepository.swift */;
+		};
+		A1B2C3D4E5F60718293A4B03 /* LedgerStore.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A1B2C3D4E5F60718293A4B13 /* LedgerStore.swift */;
+		};
+		A1B2C3D4E5F60718293A4B04 /* ProductionEnvironment.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A1B2C3D4E5F60718293A4B14 /* ProductionEnvironment.swift */;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -257,6 +273,30 @@
 			path = DriveLedgerUITests.xctest;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+		A1B2C3D4E5F60718293A4B11 /* LedgerSchema.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LedgerSchema.swift;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F60718293A4B12 /* SwiftDataLedgerRepository.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SwiftDataLedgerRepository.swift;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F60718293A4B13 /* LedgerStore.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LedgerStore.swift;
+			sourceTree = "<group>";
+		};
+		A1B2C3D4E5F60718293A4B14 /* ProductionEnvironment.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ProductionEnvironment.swift;
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -286,6 +326,7 @@
 				70F0A1FB7FAA434FAC29FFE2 /* DriveLedgerApp.swift */,
 				8DC323B49F6195B01D89569C /* LedgerPreviews.swift */,
 				B6ED89DEB50AFC389322F3EA /* LedgerViewModel.swift */,
+				A1B2C3D4E5F60718293A4B14 /* ProductionEnvironment.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -315,6 +356,9 @@
 			children = (
 				C10FC9861982485F83B09E0C /* DemoLedgerRepository.swift */,
 				8A4334AC5875229FF67AF5A6 /* EmptyLedgerRepository.swift */,
+				A1B2C3D4E5F60718293A4B11 /* LedgerSchema.swift */,
+				A1B2C3D4E5F60718293A4B13 /* LedgerStore.swift */,
+				A1B2C3D4E5F60718293A4B12 /* SwiftDataLedgerRepository.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -536,6 +580,10 @@
 				634E4FE9E6AE9048D3F2658B /* SettingsView.swift in Sources */,
 				BCBCE29F1700E0A4425EFDE5 /* TransactionsView.swift in Sources */,
 				15CDCD251A20450DFEEDCBC3 /* TripsView.swift in Sources */,
+				A1B2C3D4E5F60718293A4B01 /* LedgerSchema.swift in Sources */,
+				A1B2C3D4E5F60718293A4B02 /* SwiftDataLedgerRepository.swift in Sources */,
+				A1B2C3D4E5F60718293A4B03 /* LedgerStore.swift in Sources */,
+				A1B2C3D4E5F60718293A4B04 /* ProductionEnvironment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

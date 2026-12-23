@@ -15,6 +15,8 @@
 
 ## Phase 2 sequence
 
+Status: steps 1 to 4 are implemented, with step 1 verified on macOS CI. Steps 2 to 4 await Xcode CI. Steps 5 and 6 remain.
+
 1. Verify the baseline on the macOS CI workflow and resolve iOS compiler or Simulator issues surfaced there.
 2. Define the first SwiftData versioned schema for trips and standalone transactions. Choose explicit field defaults and document the model-to-domain mapping.
 3. Initialize a local-only `ModelContainer` at the app boundary and replace `EmptyLedgerRepository` with an injected SwiftData adapter. Preserve the isolated demo source, including an empty live store on first launch.
