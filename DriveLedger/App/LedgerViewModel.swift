@@ -33,13 +33,11 @@ struct LedgerPresentation {
   var trips: [Trip] { snapshot.trips.sorted { $0.startedAt > $1.startedAt } }
   var transactions: [LedgerTransaction] { snapshot.transactions.sorted { $0.date > $1.date } }
 }
-
 enum LedgerLoadState {
   case loading
   case loaded(LedgerPresentation)
   case failed
 }
-
 @MainActor
 @Observable
 final class LedgerViewModel {
@@ -49,6 +47,27 @@ final class LedgerViewModel {
 
   init(environment: AppEnvironment) {
     self.environment = environment
+  }
+
+  func save(trip: Trip) async throws {
+    guard !demoEnabled, let repository = environment.local as? any LedgerWritingRepository else {
+      throw LedgerInputError.readOnly
+    }
+    try await repository.save(trip: trip)
+    try await refreshLiveData()
+  }
+
+  func deleteTrip(id: UUID) async throws {
+    guard !demoEnabled, let repository = environment.local as? any LedgerWritingRepository else {
+      throw LedgerInputError.readOnly
+    }
+    try await repository.deleteTrip(id: id)
+    try await refreshLiveData()
+  }
+
+  private func refreshLiveData() async throws {
+    let snapshot = try await environment.local.load()
+    state = .loaded(try LedgerPresentation(snapshot: snapshot, asOf: environment.now()))
   }
 
   func load(demoEnabled: Bool) async {

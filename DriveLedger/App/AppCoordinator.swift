@@ -5,7 +5,6 @@ import UIKit
 private enum AppTab: Hashable {
   case dashboard, trips, transactions, reports, settings
 }
-
 @MainActor
 struct AppCoordinator: View {
   @AppStorage("DriveLedgerDemoEnabled") private var demoEnabled = false
@@ -25,7 +24,9 @@ struct AppCoordinator: View {
         ledgerContent { presentation in
           DashboardView(
             presentation: presentation, demoEnabled: demoEnabled,
-            enableDemo: { demoEnabled = true }, showReports: { tab = .reports }
+            enableDemo: { demoEnabled = true }, showReports: { tab = .reports },
+            saveTrip: { try await ledger.save(trip: $0) },
+            deleteTrip: { try await ledger.deleteTrip(id: $0) }
           )
         }
         .navigationTitle("Tổng quan")
@@ -35,7 +36,10 @@ struct AppCoordinator: View {
 
       NavigationStack {
         ledgerContent { presentation in
-          TripsView(trips: presentation.trips, demoEnabled: demoEnabled)
+          TripsView(
+            trips: presentation.trips, demoEnabled: demoEnabled,
+            save: { try await ledger.save(trip: $0) },
+            delete: { try await ledger.deleteTrip(id: $0) })
         }
         .navigationTitle("Chuyến xe")
       }

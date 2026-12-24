@@ -6,6 +6,8 @@ struct DashboardView: View {
   let demoEnabled: Bool
   let enableDemo: () -> Void
   let showReports: () -> Void
+  var saveTrip: TripSaveAction? = nil
+  var deleteTrip: TripDeleteAction? = nil
 
   var body: some View {
     LedgerContent(demoEnabled: demoEnabled) {
@@ -76,7 +78,7 @@ struct DashboardView: View {
       DashboardActivity(
         trips: Array(presentation.trips.prefix(3)),
         transactions: Array(presentation.transactions.prefix(3)),
-        demoEnabled: demoEnabled
+        demoEnabled: demoEnabled, saveTrip: saveTrip, deleteTrip: deleteTrip
       )
     }
   }

@@ -111,6 +111,18 @@ public struct LedgerReporting: Sendable {
     return LedgerReport(summary: summary, days: days)
   }
 
+  /// Validates checked totals without creating an unbounded sequence of daily buckets.
+  public func allTimeSummary() throws -> FinancialSummary {
+    var summary = FinancialSummary()
+    for trip in snapshot.trips where trip.status == .completed {
+      try summary.include(trip)
+    }
+    for transaction in snapshot.transactions {
+      try summary.include(transaction)
+    }
+    return summary
+  }
+
   private func includes(_ date: Date, in interval: DateInterval) -> Bool {
     date >= interval.start && date < interval.end
   }

@@ -12,7 +12,7 @@
     }
   }
 
-  private actor UITestLedgerRepository: LedgerRepository {
+  private actor UITestLedgerRepository: LedgerWritingRepository {
     let storeID: UUID
     let asOf: Date
 
@@ -22,6 +22,18 @@
     }
 
     func load() async throws -> LedgerSnapshot {
+      try await repository().load()
+    }
+
+    func save(trip: Trip) async throws {
+      try await repository().save(trip: trip)
+    }
+
+    func deleteTrip(id: UUID) async throws {
+      try await repository().deleteTrip(id: id)
+    }
+
+    private func repository() async throws -> SwiftDataLedgerRepository {
       let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
         "DriveLedgerUITests-\(storeID.uuidString)", isDirectory: true)
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -30,9 +42,8 @@
         try await seedStore(at: url)
       }
       // Always reopen from disk, including after the test terminates and relaunches the app.
-      let repository = SwiftDataLedgerRepository(
+      return SwiftDataLedgerRepository(
         modelContainer: try LedgerStore.makeContainer(url: url))
-      return try await repository.load()
     }
 
     private func seedStore(at url: URL) async throws {

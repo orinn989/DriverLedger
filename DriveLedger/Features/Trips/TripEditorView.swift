@@ -1,0 +1,145 @@
+import DriveLedgerDomain
+import SwiftUI
+
+typealias TripSaveAction = @MainActor (Trip) async throws -> Void
+typealias TripDeleteAction = @MainActor (UUID) async throws -> Void
+
+struct TripEditorView: View {
+  let save: TripSaveAction
+  private let original: TripDraft
+  private let isNew: Bool
+  @Environment(\.dismiss) private var dismiss
+  @State private var draft: TripDraft
+  @State private var saving = false
+  @State private var message: String?
+  @State private var discard = false
+
+  init(trip: Trip? = nil, save: @escaping TripSaveAction) {
+    let draft = TripDraft(trip: trip)
+    original = draft
+    isNew = trip == nil
+    _draft = State(initialValue: draft)
+    self.save = save
+  }
+
+  var body: some View {
+    NavigationStack {
+      Form {
+        Section("Hành trình") {
+          TextField("Điểm đón", text: $draft.start)
+            .accessibilityIdentifier("tripStart")
+          TextField("Điểm đến", text: $draft.destination)
+            .accessibilityIdentifier("tripDestination")
+          DatePicker("Khởi hành", selection: $draft.startedAt)
+          if draft.status == .completed {
+            DatePicker("Kết thúc", selection: $draft.endedAt)
+          }
+          TextField("Quãng đường (km, tùy chọn)", text: $draft.distance)
+            .keyboardType(.decimalPad)
+        }
+        Section("Thông tin chuyến") {
+          Picker("Nền tảng", selection: $draft.platform) {
+            ForEach(TripPlatform.allCases, id: \.self) { platform in
+              Text(platform.title).tag(platform)
+            }
+          }
+          Picker("Trạng thái", selection: $draft.status) {
+            ForEach(TripStatus.allCases, id: \.self) { status in
+              Text(status.title).tag(status)
+            }
+          }
+        }
+        Section {
+          amountField("Giá cước", text: $draft.fare, id: "tripFare")
+          amountField("Tiền boa", text: $draft.tip, id: "tripTip")
+          amountField("Hoa hồng", text: $draft.commission, id: "tripCommission")
+          amountField("Chi phí phát sinh", text: $draft.additionalExpense, id: "tripExpense")
+        } header: {
+          Text("Số tiền (VND)")
+        } footer: {
+          Text(
+            "Nhập số đồng nguyên. Ví dụ: 150000 hoặc 150.000. Chỉ chuyến hoàn thành được tính vào báo cáo."
+          )
+        }
+      }
+      .disabled(saving)
+      .navigationTitle(isNew ? "Thêm chuyến xe" : "Sửa chuyến xe")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button("Hủy") {
+            if draft == original { dismiss() } else { discard = true }
+          }
+          .disabled(saving)
+        }
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Lưu") { Task { await submit() } }
+            .disabled(saving)
+            .accessibilityIdentifier("saveTrip")
+        }
+      }
+      .interactiveDismissDisabled(draft != original || saving)
+      .confirmationDialog(
+        "Bỏ các thay đổi chưa lưu?", isPresented: $discard, titleVisibility: .visible
+      ) {
+        Button("Bỏ thay đổi", role: .destructive) { dismiss() }
+        Button("Tiếp tục sửa", role: .cancel) {}
+      }
+      .alert(
+        "Chưa thể lưu chuyến xe",
+        isPresented: Binding(
+          get: { message != nil }, set: { if !$0 { message = nil } })
+      ) {
+        Button("Đóng", role: .cancel) {}
+      } message: {
+        Text(message ?? "")
+      }
+    }
+    .environment(\.locale, LedgerFormat.locale)
+    .environment(\.calendar, LedgerCalendar.vietnam)
+    .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
+  }
+
+  private func amountField(_ title: String, text: Binding<String>, id: String) -> some View {
+    LabeledContent(title) {
+      TextField("0", text: text)
+        .keyboardType(.numberPad)
+        .multilineTextAlignment(.trailing)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(id)
+    }
+  }
+
+  @MainActor
+  private func submit() async {
+    saving = true
+    defer { saving = false }
+    do {
+      try await save(draft.makeTrip())
+      dismiss()
+    } catch {
+      message = LedgerErrorMessage.text(for: error)
+    }
+  }
+}
+
+enum LedgerErrorMessage {
+  static func text(for error: any Error) -> String {
+    switch error {
+    case LedgerInputError.requiredRoute:
+      "Vui lòng nhập điểm đón và điểm đến."
+    case LedgerInputError.invalidAmount, LedgerError.negativeAmount:
+      "Số tiền phải là số đồng nguyên không âm. Ví dụ: 150000 hoặc 150.000."
+    case LedgerInputError.invalidDates:
+      "Giờ kết thúc phải từ giờ khởi hành trở đi."
+    case LedgerInputError.invalidDistance, LedgerError.invalidDistance:
+      "Quãng đường phải là số không âm, ví dụ 12,5."
+    case LedgerError.amountOverflow:
+      "Số tiền hoặc tổng số tiền vượt giới hạn cho phép."
+    case LedgerInputError.readOnly:
+      "Tắt chế độ demo để chỉnh sửa sổ thu chi của bạn."
+    default:
+      "Không thể lưu dữ liệu. Dữ liệu đã nhập vẫn được giữ để bạn thử lại."
+    }
+  }
+}

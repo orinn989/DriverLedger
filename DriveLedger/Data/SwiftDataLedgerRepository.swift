@@ -3,7 +3,30 @@ import Foundation
 import SwiftData
 
 @ModelActor
-actor SwiftDataLedgerRepository: LedgerRepository {
+actor SwiftDataLedgerRepository: LedgerWritingRepository {
+  func save(trip: Trip) async throws {
+    _ = try TripDraft(trip: trip).makeTrip()
+    let current = try await load()
+    let proposed = LedgerSnapshot(
+      trips: current.trips.filter { $0.id != trip.id } + [trip],
+      transactions: current.transactions)
+    _ = try LedgerReporting(snapshot: proposed).allTimeSummary()
+    try upsert(trips: [trip], transactions: [])
+  }
+
+  func deleteTrip(id: UUID) async throws {
+    do {
+      let descriptor = FetchDescriptor<TripRecord>(predicate: #Predicate { $0.id == id })
+      for record in try modelContext.fetch(descriptor) {
+        modelContext.delete(record)
+      }
+      try modelContext.save()
+    } catch {
+      modelContext.rollback()
+      throw error
+    }
+  }
+
   func load() async throws -> LedgerSnapshot {
     let trips = try modelContext.fetch(FetchDescriptor<TripRecord>()).map { try $0.makeTrip() }
     let transactions = try modelContext.fetch(FetchDescriptor<TransactionRecord>()).map {

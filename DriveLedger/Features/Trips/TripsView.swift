@@ -4,33 +4,63 @@ import SwiftUI
 struct TripsView: View {
   let trips: [Trip]
   let demoEnabled: Bool
+  var save: TripSaveAction? = nil
+  var delete: TripDeleteAction? = nil
+  @State private var adding = false
+  @State private var query = TripQuery()
 
   var body: some View {
-    if trips.isEmpty {
-      LedgerContent(demoEnabled: demoEnabled) {
+    List {
+      if demoEnabled { Section { DemoBanner() } }
+      if query.apply(to: trips).isEmpty {
         LedgerEmptyState(
-          title: "Chưa có chuyến xe", icon: "car.side",
-          description: "Lịch sử chuyến xe sẽ hiển thị tại đây."
+          title: trips.isEmpty ? "Chưa có chuyến xe" : "Không tìm thấy chuyến xe", icon: "car.side",
+          description: trips.isEmpty
+            ? "Nhấn Thêm để ghi chuyến xe đầu tiên." : "Thử thay đổi nội dung tìm kiếm hoặc bộ lọc."
         )
-      }
-    } else {
-      List {
-        if demoEnabled {
-          Section { DemoBanner() }
-        }
-        ForEach(trips) { trip in
+      } else {
+        ForEach(query.apply(to: trips)) { trip in
           NavigationLink {
-            TripDetailView(trip: trip, demoEnabled: demoEnabled)
+            TripDetailView(trip: trip, demoEnabled: demoEnabled, save: save, delete: delete)
           } label: {
             TripRow(trip: trip)
           }
         }
       }
-      .listStyle(.insetGrouped)
+    }
+    .listStyle(.insetGrouped)
+    .searchable(text: $query.text, prompt: "Tìm điểm đón hoặc điểm đến")
+    .toolbar {
+      ToolbarItem(placement: .topBarLeading) {
+        Menu("Bộ lọc", systemImage: "line.3.horizontal.decrease.circle") {
+          Picker("Trạng thái", selection: $query.status) {
+            Text("Tất cả trạng thái").tag(Optional<TripStatus>.none)
+            ForEach(TripStatus.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+          }
+          Picker("Nền tảng", selection: $query.platform) {
+            Text("Tất cả nền tảng").tag(Optional<TripPlatform>.none)
+            ForEach(TripPlatform.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+          }
+          Picker("Sắp xếp", selection: $query.order) {
+            Text("Mới nhất").tag(TripSortOrder.newest)
+            Text("Cũ nhất").tag(TripSortOrder.oldest)
+            Text("Giá cước cao nhất").tag(TripSortOrder.highestFare)
+          }
+          Button("Xóa bộ lọc") { query = TripQuery() }
+        }
+      }
+      if !demoEnabled, save != nil {
+        ToolbarItem(placement: .topBarTrailing) {
+          Button("Thêm", systemImage: "plus") { adding = true }
+            .accessibilityIdentifier("addTrip")
+        }
+      }
+    }
+    .sheet(isPresented: $adding) {
+      if let save { TripEditorView(save: save) }
     }
   }
 }
-
 struct TripRow: View {
   let trip: Trip
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -64,12 +94,20 @@ struct TripRow: View {
     .accessibilityElement(children: .combine)
   }
 }
-
 struct TripDetailView: View {
   let trip: Trip
   let demoEnabled: Bool
+  var save: TripSaveAction? = nil
+  var delete: TripDeleteAction? = nil
+  @Environment(\.dismiss) private var dismiss
+  @State private var editing = false
+  @State private var confirmDelete = false
+  @State private var deleting = false
+  @State private var message: String?
+  @State private var editedTrip: Trip?
 
   var body: some View {
+    let trip = editedTrip ?? self.trip
     List {
       if demoEnabled {
         Section { DemoBanner() }
@@ -102,5 +140,53 @@ struct TripDetailView: View {
     }
     .navigationTitle("Chi tiết chuyến xe")
     .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      if !demoEnabled, save != nil {
+        Button("Sửa") { editing = true }
+          .accessibilityIdentifier("editTrip")
+      }
+    }
+    .safeAreaInset(edge: .bottom) {
+      if !demoEnabled, delete != nil {
+        Button("Xóa chuyến xe", role: .destructive) { confirmDelete = true }
+          .frame(maxWidth: .infinity, minHeight: LedgerStyle.minimumTouchHeight)
+          .background(.regularMaterial)
+          .disabled(deleting)
+      }
+    }
+    .sheet(isPresented: $editing) {
+      if let save {
+        TripEditorView(trip: trip) { updated in
+          try await save(updated)
+          editedTrip = updated
+        }
+      }
+    }
+    .confirmationDialog(
+      "Xóa chuyến xe này?", isPresented: $confirmDelete, titleVisibility: .visible
+    ) {
+      Button("Xóa chuyến xe", role: .destructive) {
+        Task {
+          deleting = true
+          defer { deleting = false }
+          do {
+            try await delete?(trip.id)
+            dismiss()
+          } catch { message = "Không thể xóa chuyến xe. Vui lòng thử lại." }
+        }
+      }
+      Button("Hủy", role: .cancel) {}
+    } message: {
+      Text("Chuyến xe sẽ bị xóa khỏi sổ thu chi và báo cáo.")
+    }
+    .alert(
+      "Chưa thể xóa",
+      isPresented: Binding(
+        get: { message != nil }, set: { if !$0 { message = nil } })
+    ) {
+      Button("Đóng", role: .cancel) {}
+    } message: {
+      Text(message ?? "")
+    }
   }
 }

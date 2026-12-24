@@ -36,6 +36,49 @@ final class LedgerRepositoryTests: XCTestCase {
     XCTAssertTrue(snapshot.isEmpty)
   }
 
+  func testTripCreateUpdateDeleteIsDurableAndDeletionIsIdempotent() async throws {
+    let source = try fixture()
+    let trip = try XCTUnwrap(source.trips.first)
+    let transaction = try XCTUnwrap(source.transactions.first)
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    try await repository.upsert(trips: [], transactions: [transaction])
+    try await repository.save(trip: trip)
+    var draft = TripDraft(trip: trip)
+    draft.destination = "Điểm đã sửa"
+    let edited = try draft.makeTrip()
+    try await repository.save(trip: edited)
+    let saved = try await repository.load()
+    XCTAssertEqual(saved.trips, [edited])
+    try await repository.deleteTrip(id: trip.id)
+    try await repository.deleteTrip(id: trip.id)
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let remaining = try await reopened.load()
+    XCTAssertTrue(remaining.trips.isEmpty)
+    XCTAssertEqual(remaining.transactions, [transaction])
+  }
+
+  func testTripSaveRejectsAggregateOverflowBeforeChangingTheStore() async throws {
+    let source = try fixture()
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let original = try XCTUnwrap(source.trips.first)
+    try await repository.save(trip: original)
+    var draft = TripDraft(trip: original)
+    draft.id = UUID()
+    draft.fare = String(Int64.max)
+    draft.tip = "0"
+    do {
+      try await repository.save(trip: draft.makeTrip())
+      XCTFail("Expected aggregate overflow")
+    } catch {
+      XCTAssertEqual(error as? LedgerError, .amountOverflow)
+    }
+    let unchanged = try await repository.load()
+    XCTAssertEqual(unchanged.trips, [original])
+  }
+
   func testRecordsRoundTripThroughDiskAfterReopening() async throws {
     let expected = try fixture()
     do {

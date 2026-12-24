@@ -5,6 +5,25 @@ import XCTest
 final class LedgerReportingTests: XCTestCase {
   private let midnight = Date(timeIntervalSince1970: 1_767_200_400)  // 2026-01-01 00:00 ICT
 
+  func testAllTimeSummaryReconcilesAcrossDatesAndRejectsAggregateOverflow() throws {
+    let entries = [
+      try transaction(200, kind: .income, date: .distantPast),
+      try transaction(50, kind: .expense, date: .distantFuture),
+    ]
+    let reporting = try LedgerReporting(snapshot: .init(trips: [], transactions: entries))
+    XCTAssertEqual(try reporting.allTimeSummary().profit, 150)
+    let overflowing = try LedgerReporting(
+      snapshot: .init(
+        trips: [],
+        transactions: [
+          try transaction(Int64.max, kind: .income, date: .distantPast),
+          try transaction(1, kind: .income, date: .distantFuture),
+        ]))
+    XCTAssertThrowsError(try overflowing.allTimeSummary()) {
+      XCTAssertEqual($0 as? LedgerError, .amountOverflow)
+    }
+  }
+
   func testTripIncomeExpensesAndCommissionReconcileOnce() throws {
     let trip = try makeTrip(
       fare: 150_000, commission: 30_000, additionalExpense: 10_000, tip: 5_000)

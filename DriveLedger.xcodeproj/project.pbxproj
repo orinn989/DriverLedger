@@ -6,6 +6,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0DE00000000000000000020 /* TripEditorView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = C0DE00000000000000000021 /* TripEditorView.swift */;
+		};
 		C0DE00000000000000000010 /* UITestEnvironment.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = C0DE00000000000000000011 /* UITestEnvironment.swift */;
@@ -146,6 +150,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0DE00000000000000000021 /* TripEditorView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = TripEditorView.swift;
+			sourceTree = "<group>";
+		};
 		C0DE00000000000000000011 /* UITestEnvironment.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -448,6 +458,7 @@
 			isa = PBXGroup;
 			children = (
 				02C13AA98AC6FB8847B52EDC /* TripsView.swift */,
+				C0DE00000000000000000021 /* TripEditorView.swift */,
 			);
 			path = Trips;
 			sourceTree = "<group>";
@@ -666,6 +677,7 @@
 				634E4FE9E6AE9048D3F2658B /* SettingsView.swift in Sources */,
 				BCBCE29F1700E0A4425EFDE5 /* TransactionsView.swift in Sources */,
 				15CDCD251A20450DFEEDCBC3 /* TripsView.swift in Sources */,
+				C0DE00000000000000000020 /* TripEditorView.swift in Sources */,
 				A1B2C3D4E5F60718293A4B01 /* LedgerSchema.swift in Sources */,
 				A1B2C3D4E5F60718293A4B02 /* SwiftDataLedgerRepository.swift in Sources */,
 				A1B2C3D4E5F60718293A4B03 /* LedgerStore.swift in Sources */,

@@ -3,11 +3,9 @@ import Foundation
 public enum TripPlatform: String, CaseIterable, Sendable, Codable {
   case independent, grab, be, xanhSM, other
 }
-
-public enum TripStatus: String, Sendable, Codable {
+public enum TripStatus: String, CaseIterable, Sendable, Codable {
   case pending, inProgress, completed, cancelled
 }
-
 public struct Trip: Identifiable, Equatable, Sendable {
   public let id: UUID
   public let start: String
@@ -43,11 +41,9 @@ public struct Trip: Identifiable, Equatable, Sendable {
 
   public var accountingDate: Date { endedAt ?? startedAt }
 }
-
 public enum TransactionKind: String, Sendable, Codable {
   case income, expense
 }
-
 public struct LedgerTransaction: Identifiable, Equatable, Sendable {
   public let id: UUID
   public let title: String
@@ -63,7 +59,6 @@ public struct LedgerTransaction: Identifiable, Equatable, Sendable {
     self.date = date
   }
 }
-
 public struct LedgerSnapshot: Equatable, Sendable {
   public let trips: [Trip]
   public let transactions: [LedgerTransaction]
@@ -77,7 +72,10 @@ public struct LedgerSnapshot: Equatable, Sendable {
 
   public var isEmpty: Bool { trips.isEmpty && transactions.isEmpty }
 }
-
 public protocol LedgerRepository: Sendable {
   func load() async throws -> LedgerSnapshot
+}
+public protocol LedgerWritingRepository: LedgerRepository {
+  func save(trip: Trip) async throws
+  func deleteTrip(id: UUID) async throws
 }

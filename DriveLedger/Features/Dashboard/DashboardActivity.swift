@@ -5,6 +5,8 @@ struct DashboardActivity: View {
   let trips: [Trip]
   let transactions: [LedgerTransaction]
   let demoEnabled: Bool
+  var saveTrip: TripSaveAction? = nil
+  var deleteTrip: TripDeleteAction? = nil
 
   var body: some View {
     if !trips.isEmpty {
@@ -14,7 +16,8 @@ struct DashboardActivity: View {
           ForEach(trips) { trip in
             Divider()
             NavigationLink {
-              TripDetailView(trip: trip, demoEnabled: demoEnabled)
+              TripDetailView(
+                trip: trip, demoEnabled: demoEnabled, save: saveTrip, delete: deleteTrip)
             } label: {
               TripRow(trip: trip)
                 .frame(maxWidth: .infinity, alignment: .leading)

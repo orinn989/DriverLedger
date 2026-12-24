@@ -2,7 +2,7 @@
 
 DriveLedger is a native Vietnamese iPhone app for taxi drivers to understand trips, income, expenses, and operating profit in VND.
 
-Phase 0 and Phase 1 establish the Swift 6 and SwiftUI foundation for iOS 17+. The app opens to an empty ledger. Choose **Xem chế độ demo** on **Tổng quan** to explore sample trips, transactions, and reports. Turn demo mode off under **Cá nhân**. The demo preference is stored on the device.
+DriveLedger uses Swift 6 and SwiftUI on iOS 17+. The app opens to an empty local SwiftData ledger. Under **Chuyến xe**, add, edit or delete trips and search/filter the history; the dashboard and reports refresh from stored records. Choose **Xem chế độ demo** on **Tổng quan** to explore isolated sample data, and turn it off under **Cá nhân** to return to your own ledger. Demo data is read-only.
 
 ## Development
 
@@ -20,7 +20,7 @@ scripts/build_ios.sh simulator
 scripts/test_ios.sh
 ```
 
-The shared [iOS CI workflow](.github/workflows/ios-ci.yml) runs an Xcode simulator build and UI test on macOS. See [Build and signing](docs/BUILD_IOS.md) for archiving, distribution, and the **Build iOS Apps** plugin's Simulator Browser.
+The shared [iOS CI workflow](.github/workflows/ios-ci.yml) validates Swift on Linux and macOS, builds for Simulator, runs repository/UI tests and exports PNG screenshots. See [Build and signing](docs/BUILD_IOS.md) for archiving, distribution, and the **Build iOS Apps** plugin's Simulator Browser.
 
 ## Project guide
 

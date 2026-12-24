@@ -29,3 +29,7 @@ Status: steps 1–4 are implemented and verified on macOS CI. Step 5 now include
 4. Implement repository writes by stable UUID and atomic fixture upserts for integration tests. Keep UI editing for the relevant later phases.
 5. Exercise round-tripping through a temporary disk store, duplicate handling, save failures and offline reads in XCTest. Add a migration plan with the first schema version and document upgrade behavior.
 6. Re-run the Linux checks and Xcode CI. Verify the dashboard and reports read the same stored records before starting trip CRUD.
+
+## Expanded work authorization
+
+The user requested autonomous completion of the Phase 1–9 roadmap on 2026-12-24, including commits and pushes to `origin/main`. Phase 3 trip CRUD is prepared while the Phase 2 Simulator run completes. Local WSL Swift 6.2.3 validation passes 21 domain tests, parsing and boundary type checks. Apple verification remains on GitHub Actions. Track resumable progress and external account/device blockers in [WORK_LOG.md](WORK_LOG.md).

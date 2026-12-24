@@ -34,6 +34,7 @@ final class DriveLedgerUITests: XCTestCase {
 
     tabs.buttons["Chuyến xe"].tap()
     XCTAssertTrue(demoBanner.waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["addTrip"].exists)
     XCTAssertTrue(
       app.descendants(matching: .any)
         .matching(NSPredicate(format: "label CONTAINS %@", "Đã hủy")).firstMatch.exists)
@@ -77,6 +78,45 @@ final class DriveLedgerUITests: XCTestCase {
     app.terminate()
     app.launch()
     assertPersistedSummary(in: app, screenshot: "persisted-reopened-dashboard")
+  }
+
+  @MainActor
+  func testTripCanBeCreatedEditedAndDeletedWithoutTouchingDemoData() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-DriveLedgerDemoEnabled", "NO"]
+    app.launchEnvironment["DRIVELEDGER_UI_TEST_STORE_ID"] = UUID().uuidString
+    app.launch()
+    XCTAssertTrue(app.tabBars.buttons["Chuyến xe"].waitForExistence(timeout: 10))
+    app.tabBars.buttons["Chuyến xe"].tap()
+    app.buttons["addTrip"].tap()
+    let start = app.textFields["tripStart"]
+    XCTAssertTrue(start.waitForExistence(timeout: 5))
+    start.tap()
+    start.typeText("Chuyen tao moi")
+    let destination = app.textFields["tripDestination"]
+    destination.tap()
+    destination.typeText("Diem den moi")
+    app.buttons["saveTrip"].tap()
+    let created = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label CONTAINS %@", "Chuyen tao moi")).firstMatch
+    XCTAssertTrue(created.waitForExistence(timeout: 10))
+    created.tap()
+    app.buttons["editTrip"].tap()
+    XCTAssertTrue(app.textFields["tripDestination"].waitForExistence(timeout: 5))
+    app.textFields["tripDestination"].tap()
+    app.textFields["tripDestination"].typeText(" da sua")
+    app.buttons["saveTrip"].tap()
+    let updated = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label CONTAINS %@", "Diem den moi da sua")).firstMatch
+    XCTAssertTrue(updated.waitForExistence(timeout: 10))
+    app.buttons["Xóa chuyến xe"].tap()
+    app.sheets.buttons["Xóa chuyến xe"].tap()
+    XCTAssertTrue(app.buttons["addTrip"].waitForExistence(timeout: 10))
+    XCTAssertFalse(created.exists)
+    app.terminate()
+    app.launch()
+    app.tabBars.buttons["Chuyến xe"].tap()
+    XCTAssertFalse(created.exists)
   }
 
   @MainActor
