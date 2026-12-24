@@ -1,4 +1,5 @@
 import DriveLedgerDomain
+
 import SwiftUI
 
 struct TripSettlementView: View {
@@ -112,7 +113,6 @@ struct TripSettlementView: View {
     .ledgerError($message)
   }
 }
-
 private struct TripPaymentEditorView: View {
   let trip: Trip
   let mode: CommissionSettlementMode
@@ -120,6 +120,7 @@ private struct TripPaymentEditorView: View {
   let save: @MainActor (TripPayment) async throws -> Void
   @Environment(\.dismiss) private var dismiss
   @State private var kind: TripPaymentKind
+  @State private var id = UUID()
   @State private var amount: String
   @State private var date: Date
   @State private var saving = false
@@ -169,7 +170,9 @@ private struct TripPaymentEditorView: View {
               defer { saving = false }
               do {
                 try await save(
-                  .init(tripID: trip.id, kind: kind, amount: VND.parseInput(amount), date: date))
+                  .init(
+                    id: id, tripID: trip.id, kind: kind, amount: VND.parseInput(amount), date: date)
+                )
                 dismiss()
               } catch { message = LedgerErrorMessage.text(for: error) }
             }
@@ -179,7 +182,7 @@ private struct TripPaymentEditorView: View {
       .onChange(of: kind) { _, kind in
         amount = String(kind == .payout ? balance.receivable : balance.unpaidCommission)
       }
-      .interactiveDismissDisabled(saving)
+      .interactiveDismissDisabled()
       .ledgerError($message)
     }
     .environment(\.locale, LedgerFormat.locale)

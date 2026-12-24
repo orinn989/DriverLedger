@@ -8,6 +8,8 @@ DriveLedger uses Swift 6 and SwiftUI on iOS 17+. The app opens to an empty local
 
 Reports include daily, weekly, monthly, yearly and custom date ranges, previous-period profit comparison and platform/category breakdowns. Longer charts group weeks or months while retaining exact VND totals.
 
+Under **Cá nhân → Phương tiện**, manage vehicles, odometers, maintenance expenses and insurance/inspection deadlines. Assign a vehicle from trip detail to review its own financial history. Archived vehicles retain their records.
+
 ## Development
 
 On Linux with Swift 6 and swift-format:

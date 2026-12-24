@@ -1,6 +1,18 @@
 import DriveLedgerDomain
 import Foundation
 
+extension VehicleDeadlineKind {
+  var title: String {
+    switch self {
+    case .registration: "Đăng ký xe"
+    case .insurance: "Bảo hiểm"
+    case .inspection: "Đăng kiểm"
+    case .maintenance: "Bảo dưỡng"
+    case .other: "Khác"
+    }
+  }
+}
+
 extension CommissionSettlementMode {
   var title: String { self == .withheld ? "Khấu trừ từ tiền nhận" : "Trả hoa hồng riêng" }
 }

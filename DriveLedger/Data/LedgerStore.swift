@@ -5,7 +5,7 @@ import SwiftData
 enum LedgerStore {
   /// Creates the local-only store. `inMemory` is for previews and tests.
   static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
-    let schema = Schema(versionedSchema: LedgerSchemaV2.self)
+    let schema = Schema(versionedSchema: LedgerSchemaV3.self)
     let configuration: ModelConfiguration
     if let url {
       configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)

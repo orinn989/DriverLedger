@@ -26,6 +26,12 @@ Integration coverage includes transaction updates, duplicate transaction batch r
 
 Assignments use the transaction UUID as identity and link only to a category of the same income/expense kind. Removing a category clears its assignments while preserving transactions. Removing a transaction clears its assignment. Removing a trip atomically removes its settlement terms and payments. Payment writes and trip/term edits validate the complete proposed ledger before mutation, including overpayment, missing references, incomplete trips and checked totals. Cash reporting indexes payments by trip so balance validation scales with records and events.
 
+## Phase 6 schema v3
+
+`LedgerSchemaV3` retains the frozen v1/v2 models and adds vehicles, trip/vehicle links, transaction/vehicle links, maintenance metadata and vehicle deadlines. A lightweight v2→v3 stage follows v1→v2. Migration tests open actual v1 and v2 disk stores and verify ledger/category/payment preservation.
+
+Maintenance metadata uses the expense transaction's UUID; the amount and date remain in that single genuine transaction. Creating a maintenance entry, assigning its transaction and updating the vehicle odometer happen in one save. Deleting the expense clears its maintenance and vehicle link; deleting a trip clears its vehicle link. Vehicle archival keeps all history. Validation rejects missing references, duplicate active plates and odometers inconsistent with dated service history. Deadlines use Vietnam calendar dates and can be marked handled or renewed.
+
 ## Future iCloud configuration
 
 Start Phase 2 with an explicitly local SwiftData configuration. Before Phase 8, validate the schema against SwiftData and CloudKit restrictions, including optional relationships and default values or optionality for persisted attributes. The app will enforce logical identity because CloudKit cannot enforce SwiftData's uniqueness option. Store receipts as files with record references and design their sync path separately. [Apple's SwiftData sync guide](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices)

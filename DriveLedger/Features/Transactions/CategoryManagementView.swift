@@ -62,6 +62,7 @@ private struct CategoryEditorView: View {
   let save: @MainActor (LedgerCategory) async throws -> Void
   @Environment(\.dismiss) private var dismiss
   @State private var name: String
+  @State private var id: UUID
   @State private var kind: TransactionKind
   @State private var saving = false
   @State private var message: String?
@@ -71,6 +72,7 @@ private struct CategoryEditorView: View {
     save: @escaping @MainActor (LedgerCategory) async throws -> Void
   ) {
     self.category = category
+    _id = State(initialValue: category?.id ?? UUID())
     self.save = save
     _name = State(initialValue: category?.name ?? "")
     _kind = State(initialValue: category?.kind ?? .expense)
@@ -95,7 +97,7 @@ private struct CategoryEditorView: View {
               saving = true
               defer { saving = false }
               do {
-                try await save(.init(id: category?.id ?? UUID(), name: name, kind: kind))
+                try await save(.init(id: id, name: name, kind: kind))
                 dismiss()
               } catch { message = LedgerErrorMessage.text(for: error) }
             }

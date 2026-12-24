@@ -36,6 +36,83 @@ final class LedgerRepositoryTests: XCTestCase {
     XCTAssertTrue(snapshot.isEmpty)
   }
 
+  func testVersionTwoDiskStoreMigratesWithCategoriesAndPaymentsIntact() async throws {
+    let trip = try XCTUnwrap(try fixture().trips.first)
+    let category = LedgerCategory(name: "Nhiên liệu", kind: .expense)
+    let payment = TripPayment(
+      tripID: trip.id, kind: .payout, amount: try VND(1), date: trip.accountingDate)
+    do {
+      let schema = Schema(versionedSchema: LedgerSchemaV2.self)
+      let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+      let container = try ModelContainer(for: schema, configurations: [configuration])
+      let context = ModelContext(container)
+      context.autosaveEnabled = false
+      context.insert(TripRecord(trip: trip))
+      context.insert(CategoryRecord(category: category))
+      context.insert(PaymentRecord(payment: payment))
+      try context.save()
+    }
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let stored = try await repository.load()
+    XCTAssertEqual(stored.trips, [trip])
+    XCTAssertEqual(stored.categories, [category])
+    XCTAssertEqual(stored.payments, [payment])
+    XCTAssertTrue(stored.vehicles.isEmpty)
+  }
+
+  func testVehicleMaintenanceExpenseIsAtomicDurableAndCountedOnce() async throws {
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let vehicle = LedgerVehicle(name: "Xe kiểm thử", plate: "TEST-01", odometerKilometers: 1_000)
+    try await repository.save(vehicle: vehicle)
+    let expense = LedgerTransaction(
+      id: UUID(), title: "Bảo dưỡng", kind: .expense, amount: try VND(500_000), date: Date())
+    try await repository.saveVehicleExpense(
+      transaction: expense, vehicleID: vehicle.id, categoryID: nil,
+      maintenanceOdometer: 1_500, notes: "Kiểm thử")
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let stored = try await reopened.load()
+    XCTAssertEqual(stored.transactions, [expense])
+    XCTAssertEqual(stored.vehicles.first?.odometerKilometers, 1_500)
+    XCTAssertEqual(stored.maintenance.first?.id, expense.id)
+    let selected = try LedgerVehicleValidation(snapshot: stored).snapshot(for: vehicle.id)
+    XCTAssertEqual(
+      try LedgerReporting(snapshot: selected).allTimeSummary().operatingExpenses, 500_000)
+    try await reopened.deleteTransaction(id: expense.id)
+    let deleted = try await reopened.load()
+    XCTAssertTrue(deleted.maintenance.isEmpty)
+    XCTAssertTrue(deleted.transactionVehicles.isEmpty)
+    XCTAssertEqual(deleted.vehicles.count, 1)
+  }
+
+  func testTripVehicleLinksDeadlinesAndArchiveSurviveReopening() async throws {
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let trip = try XCTUnwrap(try fixture().trips.first)
+    let vehicle = LedgerVehicle(name: "Xe kiểm thử")
+    try await repository.save(trip: trip)
+    try await repository.save(vehicle: vehicle)
+    try await repository.assignTrip(id: trip.id, vehicleID: vehicle.id)
+    let deadline = VehicleDeadline(
+      vehicleID: vehicle.id, title: "Bảo hiểm", kind: .insurance, dueDate: Date())
+    try await repository.save(deadline: deadline)
+    try await repository.save(vehicle: .init(id: vehicle.id, name: vehicle.name, isArchived: true))
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let stored = try await reopened.load()
+    XCTAssertTrue(stored.vehicles.first?.isArchived == true)
+    XCTAssertEqual(stored.deadlines, [deadline])
+    XCTAssertEqual(
+      try LedgerVehicleValidation(snapshot: stored).snapshot(for: vehicle.id).trips, [trip])
+    try await reopened.deleteTrip(id: trip.id)
+    try await reopened.deleteDeadline(id: deadline.id)
+    let deleted = try await reopened.load()
+    XCTAssertTrue(deleted.tripVehicles.isEmpty)
+    XCTAssertTrue(deleted.deadlines.isEmpty)
+  }
+
   func testVersionOneDiskStoreMigratesWithoutLosingLedgerRecords() async throws {
     let source = try fixture()
     do {
@@ -98,6 +175,7 @@ final class LedgerRepositoryTests: XCTestCase {
     let expected = trip.fare.amount + trip.tip.amount - trip.commission.amount
     let payment = TripPayment(
       tripID: trip.id, kind: .payout, amount: try VND(expected), date: trip.accountingDate)
+    try await repository.save(payment: payment)
     try await repository.save(payment: payment)
     do {
       try await repository.save(
@@ -284,7 +362,7 @@ final class LedgerRepositoryTests: XCTestCase {
       try await writer.upsert(trips: original.trips, transactions: original.transactions)
     }
 
-    let schema = Schema(versionedSchema: LedgerSchemaV2.self)
+    let schema = Schema(versionedSchema: LedgerSchemaV3.self)
     let configuration = ModelConfiguration(
       schema: schema, url: storeURL, allowsSave: false, cloudKitDatabase: .none)
     let container = try ModelContainer(
@@ -384,7 +462,7 @@ final class LedgerRepositoryTests: XCTestCase {
     } catch {
       XCTAssertTrue(error is LedgerStoreError)
     }
-    XCTAssertEqual(LedgerMigrationPlan.schemas.count, 2)
+    XCTAssertEqual(LedgerMigrationPlan.schemas.count, 3)
     XCTAssertEqual(LedgerSchemaV1.versionIdentifier, Schema.Version(1, 0, 0))
   }
 }

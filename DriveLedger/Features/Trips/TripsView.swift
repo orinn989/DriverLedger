@@ -139,6 +139,9 @@ struct TripDetailView: View {
       }
       if !demoEnabled, save != nil {
         Section("Thanh toán") {
+          NavigationLink("Phương tiện của chuyến", systemImage: "car.2") {
+            TripVehicleAssignmentView(tripID: trip.id)
+          }
           NavigationLink("Thanh toán và công nợ", systemImage: "banknote") {
             TripSettlementView(tripID: trip.id)
           }

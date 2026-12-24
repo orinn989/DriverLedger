@@ -27,8 +27,10 @@ struct TripEditorView: View {
       Form {
         Section("Hành trình") {
           TextField("Điểm đón", text: $draft.start)
+            .autocorrectionDisabled()
             .accessibilityIdentifier("tripStart")
           TextField("Điểm đến", text: $draft.destination)
+            .autocorrectionDisabled()
             .accessibilityIdentifier("tripDestination")
           DatePicker("Khởi hành", selection: $draft.startedAt)
           if draft.status == .completed {
@@ -152,6 +154,14 @@ enum LedgerErrorMessage {
       "Danh mục cần có tên riêng và cùng loại thu hoặc chi với giao dịch."
     case LedgerSettlementError.invalidPayment, LedgerSettlementError.incompleteTrip:
       "Chỉ ghi thanh toán từ lúc chuyến hoàn thành trở đi."
+    case LedgerVehicleError.invalidVehicle:
+      "Vui lòng kiểm tra tên xe, biển số không trùng và chỉ số km không âm. Xe đã lưu trữ không nhận dữ liệu mới."
+    case LedgerVehicleError.invalidMaintenance:
+      "Chỉ số km phải phù hợp với lịch sử bảo dưỡng và đồng hồ xe. Khoản bảo dưỡng phải là khoản chi."
+    case LedgerVehicleError.invalidDeadline:
+      "Vui lòng nhập tên hạn cần nhớ và ngày hợp lệ."
+    case LedgerVehicleError.invalidAssignment, LedgerVehicleError.missingVehicle:
+      "Không tìm thấy phương tiện hoặc dữ liệu cần gán. Vui lòng tải lại."
     default:
       "Không thể lưu dữ liệu. Dữ liệu đã nhập vẫn được giữ để bạn thử lại."
     }

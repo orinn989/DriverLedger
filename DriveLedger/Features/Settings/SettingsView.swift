@@ -18,6 +18,8 @@ struct SettingsView: View {
 
       Section("Sổ thu chi") {
         if !demoEnabled {
+          NavigationLink("Phương tiện", systemImage: "car.2") { VehiclesView() }
+            .accessibilityIdentifier("vehiclesLink")
           NavigationLink("Danh mục thu chi", systemImage: "tag") { CategoryManagementView() }
         }
         LabeledContent("Đơn vị tiền tệ", value: "VND")

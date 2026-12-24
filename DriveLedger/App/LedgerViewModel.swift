@@ -9,6 +9,7 @@ struct LedgerPresentation {
   private let cashReports: [ReportPeriod: CashSummary]
 
   init(snapshot: LedgerSnapshot, asOf: Date) throws {
+    _ = try LedgerVehicleValidation(snapshot: snapshot)
     self.snapshot = snapshot
     self.asOf = asOf
     let calendar = LedgerCalendar.vietnam
@@ -104,6 +105,44 @@ final class LedgerViewModel {
       throw LedgerInputError.storeUnavailable
     }
     return repository
+  }
+
+  private func vehicleRepository() throws -> any LedgerVehicleRepository {
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let repository = environment.local as? any LedgerVehicleRepository else {
+      throw LedgerInputError.storeUnavailable
+    }
+    return repository
+  }
+
+  func save(vehicle: LedgerVehicle) async throws {
+    try await vehicleRepository().save(vehicle: vehicle)
+    try await refreshLiveData()
+  }
+
+  func assignTrip(id: UUID, vehicleID: UUID?) async throws {
+    try await vehicleRepository().assignTrip(id: id, vehicleID: vehicleID)
+    try await refreshLiveData()
+  }
+
+  func saveVehicleExpense(
+    transaction: LedgerTransaction, vehicleID: UUID, categoryID: UUID?,
+    maintenanceOdometer: Int64?, notes: String
+  ) async throws {
+    try await vehicleRepository().saveVehicleExpense(
+      transaction: transaction, vehicleID: vehicleID,
+      categoryID: categoryID, maintenanceOdometer: maintenanceOdometer, notes: notes)
+    try await refreshLiveData()
+  }
+
+  func save(deadline: VehicleDeadline) async throws {
+    try await vehicleRepository().save(deadline: deadline)
+    try await refreshLiveData()
+  }
+
+  func deleteDeadline(id: UUID) async throws {
+    try await vehicleRepository().deleteDeadline(id: id)
+    try await refreshLiveData()
   }
 
   func save(transaction: LedgerTransaction, categoryID: UUID?) async throws {

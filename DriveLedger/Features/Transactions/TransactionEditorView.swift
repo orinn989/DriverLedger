@@ -32,6 +32,7 @@ struct TransactionEditorView: View {
       Form {
         Section("Khoản thu chi độc lập") {
           TextField("Nội dung", text: $draft.title)
+            .autocorrectionDisabled()
             .accessibilityIdentifier("transactionTitle")
           Picker("Loại", selection: $draft.kind) {
             ForEach(TransactionKind.allCases, id: \.self) { Text($0.title).tag($0) }

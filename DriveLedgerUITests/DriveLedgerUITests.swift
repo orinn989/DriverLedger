@@ -1,6 +1,10 @@
 import XCTest
 
 final class DriveLedgerUITests: XCTestCase {
+  override func setUpWithError() throws {
+    continueAfterFailure = false
+  }
+
   @MainActor
   func testDemoIsLabeledAndCanBeDisabled() {
     let app = XCUIApplication()
@@ -202,6 +206,34 @@ final class DriveLedgerUITests: XCTestCase {
     attachment.name = name
     attachment.lifetime = .keepAlways
     add(attachment)
+  }
+
+  @MainActor
+  func testVehicleCanBeCreatedAndReopenedFromSettings() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-DriveLedgerDemoEnabled", "NO"]
+    app.launchEnvironment["DRIVELEDGER_UI_TEST_STORE_ID"] = UUID().uuidString
+    app.launch()
+    XCTAssertTrue(app.tabBars.buttons["Cá nhân"].waitForExistence(timeout: 10))
+    app.tabBars.buttons["Cá nhân"].tap()
+    app.buttons["vehiclesLink"].tap()
+    app.buttons["addVehicle"].tap()
+    let name = app.textFields["vehicleName"]
+    XCTAssertTrue(name.waitForExistence(timeout: 5))
+    name.tap()
+    name.typeText("Xe test")
+    app.buttons["saveVehicle"].tap()
+    XCTAssertTrue(app.staticTexts["Xe test"].waitForExistence(timeout: 10))
+    app.staticTexts["Xe test"].tap()
+    let maintenance = app.buttons["Thêm bảo dưỡng"]
+    for _ in 0..<4 where !maintenance.exists { app.swipeUp() }
+    XCTAssertTrue(maintenance.waitForExistence(timeout: 5))
+    attachScreenshot(named: "vehicle-summary")
+    app.terminate()
+    app.launch()
+    app.tabBars.buttons["Cá nhân"].tap()
+    app.buttons["vehiclesLink"].tap()
+    XCTAssertTrue(app.staticTexts["Xe test"].waitForExistence(timeout: 10))
   }
 
   /// Taps the trailing control of a Form row, because the row's center is the label.

@@ -66,11 +66,19 @@ public struct LedgerSnapshot: Equatable, Sendable {
   public let assignments: [TransactionCategoryAssignment]
   public let settlements: [TripSettlement]
   public let payments: [TripPayment]
+  public let vehicles: [LedgerVehicle]
+  public let tripVehicles: [TripVehicleAssignment]
+  public let transactionVehicles: [TransactionVehicleAssignment]
+  public let maintenance: [MaintenanceEntry]
+  public let deadlines: [VehicleDeadline]
 
   public init(
     trips: [Trip], transactions: [LedgerTransaction], categories: [LedgerCategory] = [],
     assignments: [TransactionCategoryAssignment] = [], settlements: [TripSettlement] = [],
-    payments: [TripPayment] = []
+    payments: [TripPayment] = [], vehicles: [LedgerVehicle] = [],
+    tripVehicles: [TripVehicleAssignment] = [],
+    transactionVehicles: [TransactionVehicleAssignment] = [],
+    maintenance: [MaintenanceEntry] = [], deadlines: [VehicleDeadline] = []
   ) {
     self.trips = trips
     self.transactions = transactions
@@ -78,6 +86,11 @@ public struct LedgerSnapshot: Equatable, Sendable {
     self.assignments = assignments
     self.settlements = settlements
     self.payments = payments
+    self.vehicles = vehicles
+    self.tripVehicles = tripVehicles
+    self.transactionVehicles = transactionVehicles
+    self.maintenance = maintenance
+    self.deadlines = deadlines
   }
 
   public static let empty = Self(trips: [], transactions: [])
@@ -87,12 +100,19 @@ public struct LedgerSnapshot: Equatable, Sendable {
   public func replacing(
     trips: [Trip]? = nil, transactions: [LedgerTransaction]? = nil,
     categories: [LedgerCategory]? = nil, assignments: [TransactionCategoryAssignment]? = nil,
-    settlements: [TripSettlement]? = nil, payments: [TripPayment]? = nil
+    settlements: [TripSettlement]? = nil, payments: [TripPayment]? = nil,
+    vehicles: [LedgerVehicle]? = nil, tripVehicles: [TripVehicleAssignment]? = nil,
+    transactionVehicles: [TransactionVehicleAssignment]? = nil,
+    maintenance: [MaintenanceEntry]? = nil,
+    deadlines: [VehicleDeadline]? = nil
   ) -> Self {
     Self(
       trips: trips ?? self.trips, transactions: transactions ?? self.transactions,
       categories: categories ?? self.categories, assignments: assignments ?? self.assignments,
-      settlements: settlements ?? self.settlements, payments: payments ?? self.payments)
+      settlements: settlements ?? self.settlements, payments: payments ?? self.payments,
+      vehicles: vehicles ?? self.vehicles, tripVehicles: tripVehicles ?? self.tripVehicles,
+      transactionVehicles: transactionVehicles ?? self.transactionVehicles,
+      maintenance: maintenance ?? self.maintenance, deadlines: deadlines ?? self.deadlines)
   }
 }
 public protocol LedgerRepository: Sendable {

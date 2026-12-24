@@ -29,6 +29,9 @@ else:
     sys.exit("No available iPhone Simulator. Install an iOS runtime in Xcode, or set IOS_DESTINATION.")
 ')"
     destination="platform=iOS Simulator,id=$simulator_id"
+    # Complete the cold boot before XCTest launches its automation session.
+    xcrun simctl boot "$simulator_id" 2>/dev/null || true
+    xcrun simctl bootstatus "$simulator_id" -b
 fi
 
 results="${RESULT_BUNDLE_PATH:-build/test-results/DriveLedger-$(date +%Y%m%d-%H%M%S)-$$.xcresult}"
