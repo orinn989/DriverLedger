@@ -1,5 +1,27 @@
 # Roadmap
 
+## Active target: phone-friendly web / PWA
+
+The user replaced the iOS/Sideloadly delivery target with a website to bookmark or add to their phone's home screen. Implement in `web/`, keep all native source intact, reuse the financial contract and provide a deployed URL. The web app uses exact checked Int64 VND, Vietnam calendar boundaries, asynchronous local IndexedDB storage, explicit read-only demo, trip/transaction/payment/vehicle management, reports, CSV and validated backup/restore. Browser-only reminders and typed/dictation fallbacks replace native-only integrations; do not promise scheduled notifications while closed. Store no personal ledger data on the server. The historical native phases below remain a record of previous work, not the active delivery gate.
+
+GitHub Actions builds and tests the static PWA before deploying to GitHub Pages at `https://orinn989.github.io/DriverLedger/`. No VPS, Apple signing, CloudKit or backend account is required. See [WEB.md](WEB.md) for use, backups and deployment; [WORK_LOG.md](WORK_LOG.md) records the current verification checkpoint.
+
+| Web delivery item | State |
+| --- | --- |
+| Navigation, responsive Vietnamese UI, light/dark, explicit read-only demo | Implemented |
+| Durable local repository, rollback, stale-tab protection | Implemented and tested |
+| Trips, transactions/categories, payouts/commissions | Implemented and tested |
+| Calendar/custom reports, comparisons, chart, platform/category breakdown, CSV | Implemented and tested |
+| Vehicles, archive, maintenance, odometers and in-app deadlines | Implemented |
+| Validated JSON preview/merge/replace and atomic recovery | Implemented and tested |
+| Offline app shell, explicit updates and home-screen metadata | Implemented and tested in browsers |
+| Browser QA, screenshot artifacts and GitHub Pages automation | Local checks passed; remote deployment pending |
+| Physical iPhone home-screen install and VoiceOver | Requires the user's device; not claimed as tested |
+
+Native-only speech recognition, scheduled notifications, biometric lock and CloudKit are replaced by documented browser alternatives or excluded from this local web scope. This is not a claim that native Phase 1–9 release acceptance is complete.
+
+## Historical native roadmap
+
 | Phase | Scope |
 | --- | --- |
 | 0 | Audit the environment and initialize Git, project guidelines, scripts and documentation |

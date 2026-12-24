@@ -3,7 +3,19 @@ name: iOS CI
 on:
   push:
     branches: [main]
+    paths: &native-paths
+      - 'DriveLedger/**'
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'DriveLedgerTests/**'
+      - 'DriveLedgerUITests/**'
+      - 'DriveLedger.xcodeproj/**'
+      - 'Package.swift'
+      - 'Package.resolved'
+      - 'scripts/**'
+      - '.github/workflows/ios-ci.yml'
   pull_request:
+    paths: *native-paths
   workflow_dispatch:
     inputs:
       runner:

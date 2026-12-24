@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light;
+  --canvas: #f4f6f9;
+  --surface: #fff;
+  --soft: #edf1f6;
+  --ink: #18283e;
+  --muted: #526176;
+  --border: #e0e6ee;
+  --border-strong: #c5cfdd;
+  --accent: #5145cf;
+  --accent-hover: #4034b3;
+  --accent-soft: #eeecff;
+  --accent-border: #d8d2ff;
+  --navy: #172940;
+  --green: #17664f;
+  --green-soft: #e6f5ed;
+  --orange: #96500d;
+  --orange-soft: #fff0de;
+  --blue: #235da1;
+  --blue-soft: #e9f2ff;
+  --red: #a52940;
+  --red-soft: #fff0f2;
+  --red-border: #efb9c3;
+  --chart-revenue: #6258d9;
+  --chart-cost: #ce7c2f;
+  --focus: #bd790f;
+  --shadow: 0 3px 18px #14243b03;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #101a28;
+  --surface: #1a2739;
+  --soft: #23334a;
+  --ink: #eef3fa;
+  --muted: #b5c2d4;
+  --border: #31425a;
+  --border-strong: #52647e;
+  --accent: #c0b6ff;
+  --accent-hover: #7765e4;
+  --accent-soft: #302c50;
+  --accent-border: #5e5489;
+  --navy: #213b59;
+  --green: #8bdfbb;
+  --green-soft: #183e37;
+  --orange: #ffc68c;
+  --orange-soft: #483724;
+  --blue: #a9d0ff;
+  --blue-soft: #213c59;
+  --red: #ffb9c6;
+  --red-soft: #442b37;
+  --red-border: #855466;
+  --chart-revenue: #aa9bff;
+  --chart-cost: #e7a36a;
+  --focus: #ffd58c;
+  --shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
+    color-scheme: dark;
+    --canvas: #101a28;
+    --surface: #1a2739;
+    --soft: #23334a;
+    --ink: #eef3fa;
+    --muted: #b5c2d4;
+    --border: #31425a;
+    --border-strong: #52647e;
+    --accent: #c0b6ff;
+    --accent-hover: #7765e4;
+    --accent-soft: #302c50;
+    --accent-border: #5e5489;
+    --navy: #213b59;
+    --green: #8bdfbb;
+    --green-soft: #183e37;
+    --orange: #ffc68c;
+    --orange-soft: #483724;
+    --blue: #a9d0ff;
+    --blue-soft: #213c59;
+    --red: #ffb9c6;
+    --red-soft: #442b37;
+    --red-border: #855466;
+    --chart-revenue: #aa9bff;
+    --chart-cost: #e7a36a;
+    --focus: #ffd58c;
+    --shadow: none;
+  }
+}
+:root[data-theme='dark'] .button.primary {
+  background: #6754d7;
+  color: #fff;
+}
+:root[data-theme='dark'] .button.primary:hover:not(:disabled) {
+  background: #7563e6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) .button.primary {
+    background: #6754d7;
+    color: #fff;
+  }
+}
