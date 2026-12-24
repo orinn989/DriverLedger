@@ -206,6 +206,28 @@ enum LedgerErrorMessage {
       "Đã bật 60 nhắc hạn. Tắt bớt một nhắc hạn trước khi thêm."
     case LedgerCapabilityError.unavailable:
       "Tính năng này chưa khả dụng trong cấu hình hiện tại."
+    case LedgerArchiveError.tooLarge:
+      "File vượt giới hạn 50 MB. Dữ liệu hiện tại chưa bị thay đổi."
+    case LedgerArchiveError.unsupportedVersion:
+      "Phiên bản bản sao chưa được hỗ trợ. Hãy dùng bản DriveLedger tương thích."
+    case LedgerArchiveError.invalidBackup:
+      "File không phải bản sao hợp lệ hoặc chứa dữ liệu không nhất quán. Sổ hiện tại được giữ nguyên."
+    case LedgerArchiveError.unresolvedConflicts:
+      "Không thể gộp vì các bản ghi liên quan xung đột. Kiểm tra file hoặc chọn thay thế sau khi giữ bản sao hiện tại."
+    case LedgerArchiveError.staleSnapshot:
+      "Sổ đã thay đổi trong lúc bạn xem dữ liệu. Vui lòng tải lại và kiểm tra trước khi xác nhận."
+    case LedgerArchiveError.cloudNotConfigured:
+      "Đồng bộ iCloud chưa được bật trong bản ứng dụng này. Bạn vẫn có thể sao lưu bằng file."
+    case LedgerSyncError.accountUnavailable:
+      "Chưa có tài khoản iCloud khả dụng. Sổ trên máy vẫn được giữ nguyên."
+    case LedgerSyncError.networkUnavailable:
+      "Chưa thể kết nối iCloud. Bạn có thể tiếp tục ghi sổ và thử đồng bộ lại khi có mạng."
+    case LedgerSyncError.serverChanged, LedgerSyncError.previewExpired:
+      "Dữ liệu hoặc bản xem trước đã đổi. Hãy kiểm tra iCloud lại trước khi xác nhận."
+    case LedgerSyncError.quotaExceeded:
+      "Dung lượng iCloud không đủ để lưu sổ. Giải phóng dung lượng rồi kiểm tra lại."
+    case LedgerSyncError.unavailable:
+      "Chưa thể hoàn tất đồng bộ iCloud. Giữ bản sao local và kiểm tra lại sau."
     default:
       "Không thể lưu dữ liệu. Dữ liệu đã nhập vẫn được giữ để bạn thử lại."
     }

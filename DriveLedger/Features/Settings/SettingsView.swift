@@ -34,6 +34,18 @@ struct SettingsView: View {
         LabeledContent("Múi giờ báo cáo", value: "Việt Nam (UTC+7)")
       }
       Section("Dữ liệu và bảo mật") {
+        if !demoEnabled {
+          NavigationLink {
+            LedgerBackupView()
+          } label: {
+            Label("Sao lưu và khôi phục", systemImage: "externaldrive")
+          }
+          NavigationLink {
+            CloudSyncSettingsView()
+          } label: {
+            Label("Đồng bộ iCloud", systemImage: "icloud")
+          }
+        }
         NavigationLink {
           LedgerExportView()
         } label: {

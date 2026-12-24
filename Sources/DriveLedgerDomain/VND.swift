@@ -10,7 +10,7 @@ public enum LedgerError: Error, Equatable, Sendable {
 }
 
 /// A nonnegative ledger line item stored in whole Vietnamese dong.
-public struct VND: Equatable, Sendable {
+public struct VND: Equatable, Sendable, Codable {
   public let amount: Int64
 
   public init(_ amount: Int64) throws {
@@ -29,4 +29,14 @@ public struct VND: Equatable, Sendable {
   }
 
   public var formatted: String { Self.formatted(amount) }
+
+  public init(from decoder: any Decoder) throws {
+    let value = try decoder.singleValueContainer().decode(Int64.self)
+    try self.init(value)
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(amount)
+  }
 }

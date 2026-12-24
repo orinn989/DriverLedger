@@ -1,14 +1,12 @@
 import Foundation
 
-public enum CommissionSettlementMode: String, CaseIterable, Sendable {
+public enum CommissionSettlementMode: String, CaseIterable, Sendable, Codable {
   case withheld, separate
 }
-
-public enum TripPaymentKind: String, CaseIterable, Sendable {
+public enum TripPaymentKind: String, CaseIterable, Sendable, Codable {
   case payout, commission
 }
-
-public struct TripSettlement: Identifiable, Equatable, Sendable {
+public struct TripSettlement: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let mode: CommissionSettlementMode
 
@@ -17,8 +15,7 @@ public struct TripSettlement: Identifiable, Equatable, Sendable {
     self.mode = mode
   }
 }
-
-public struct TripPayment: Identifiable, Equatable, Sendable {
+public struct TripPayment: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let tripID: UUID
   public let kind: TripPaymentKind
@@ -33,8 +30,7 @@ public struct TripPayment: Identifiable, Equatable, Sendable {
     self.date = date
   }
 }
-
-public struct LedgerCategory: Identifiable, Equatable, Sendable {
+public struct LedgerCategory: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let name: String
   public let kind: TransactionKind
@@ -45,8 +41,7 @@ public struct LedgerCategory: Identifiable, Equatable, Sendable {
     self.kind = kind
   }
 }
-
-public struct TransactionCategoryAssignment: Identifiable, Equatable, Sendable {
+public struct TransactionCategoryAssignment: Identifiable, Equatable, Sendable, Codable {
   public var id: UUID { transactionID }
   public let transactionID: UUID
   public let categoryID: UUID
@@ -56,7 +51,6 @@ public struct TransactionCategoryAssignment: Identifiable, Equatable, Sendable {
     self.categoryID = categoryID
   }
 }
-
 public enum LedgerSettlementError: Error, Equatable, Sendable {
   case duplicateIdentity(UUID)
   case missingTrip(UUID)
@@ -66,7 +60,6 @@ public enum LedgerSettlementError: Error, Equatable, Sendable {
   case overpayment(UUID)
   case incompatibleCommissionMode(UUID)
 }
-
 public struct TripBalance: Equatable, Sendable {
   public let expectedPayout: Int64
   public let received: Int64
@@ -75,7 +68,6 @@ public struct TripBalance: Equatable, Sendable {
   public var receivable: Int64 { expectedPayout - received }
   public var unpaidCommission: Int64 { commissionPayable - commissionPaid }
 }
-
 public struct CashSummary: Equatable, Sendable {
   public internal(set) var received: Int64 = 0
   public internal(set) var spent: Int64 = 0
@@ -83,7 +75,6 @@ public struct CashSummary: Equatable, Sendable {
   public internal(set) var unpaidCommission: Int64 = 0
   public var net: Int64 { received - spent }
 }
-
 public struct LedgerSettlementReporting: Sendable {
   private let snapshot: LedgerSnapshot
   private let tripsByID: [UUID: Trip]

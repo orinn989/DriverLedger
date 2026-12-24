@@ -104,6 +104,38 @@ final class LedgerViewModel {
     await environment.reminders?.isEnabled(deadlineID: deadlineID) ?? false
   }
 
+  func liveSnapshotForArchive() async throws -> LedgerSnapshot {
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    return try await environment.local.load()
+  }
+
+  var cloudConfigured: Bool { environment.cloud != nil }
+
+  func prepareCloudSync() async throws -> LedgerSyncPreview {
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let cloud = environment.cloud else { throw LedgerArchiveError.cloudNotConfigured }
+    return try await cloud.prepare()
+  }
+
+  func applyCloudSync(previewID: UUID, resolution: LedgerSyncResolution) async throws -> Date {
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let cloud = environment.cloud else { throw LedgerArchiveError.cloudNotConfigured }
+    let date = try await cloud.apply(previewID: previewID, resolution: resolution)
+    try await refreshLiveData()
+    return date
+  }
+
+  func lastCloudSync() async -> Date? { await environment.cloud?.lastSuccessfulSync() }
+
+  func restore(_ snapshot: LedgerSnapshot, expected: LedgerSnapshot) async throws {
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let repository = environment.local as? any LedgerArchiveRepository else {
+      throw LedgerInputError.storeUnavailable
+    }
+    try await repository.replaceSnapshot(snapshot, expected: expected)
+    try await refreshLiveData()
+  }
+
   func setReminder(deadline: VehicleDeadline, enabled: Bool) async throws {
     guard !demoEnabled else { throw LedgerInputError.readOnly }
     guard let reminders = environment.reminders else { throw LedgerCapabilityError.unavailable }

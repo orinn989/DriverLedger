@@ -6,7 +6,7 @@ public enum TripPlatform: String, CaseIterable, Sendable, Codable {
 public enum TripStatus: String, CaseIterable, Sendable, Codable {
   case pending, inProgress, completed, cancelled
 }
-public struct Trip: Identifiable, Equatable, Sendable {
+public struct Trip: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let start: String
   public let destination: String
@@ -44,7 +44,7 @@ public struct Trip: Identifiable, Equatable, Sendable {
 public enum TransactionKind: String, CaseIterable, Sendable, Codable {
   case income, expense
 }
-public struct LedgerTransaction: Identifiable, Equatable, Sendable {
+public struct LedgerTransaction: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let title: String
   public let kind: TransactionKind
@@ -59,7 +59,7 @@ public struct LedgerTransaction: Identifiable, Equatable, Sendable {
     self.date = date
   }
 }
-public struct LedgerSnapshot: Equatable, Sendable {
+public struct LedgerSnapshot: Equatable, Sendable, Codable {
   public let trips: [Trip]
   public let transactions: [LedgerTransaction]
   public let categories: [LedgerCategory]
@@ -95,6 +95,30 @@ public struct LedgerSnapshot: Equatable, Sendable {
 
   public static let empty = Self(trips: [], transactions: [])
 
+  private enum CodingKeys: String, CodingKey {
+    case trips, transactions, categories, assignments, settlements, payments, vehicles
+    case tripVehicles, transactionVehicles, maintenance, deadlines
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      trips: try values.decode([Trip].self, forKey: .trips),
+      transactions: try values.decode([LedgerTransaction].self, forKey: .transactions),
+      categories: try values.decodeIfPresent([LedgerCategory].self, forKey: .categories) ?? [],
+      assignments: try values.decodeIfPresent(
+        [TransactionCategoryAssignment].self, forKey: .assignments) ?? [],
+      settlements: try values.decodeIfPresent([TripSettlement].self, forKey: .settlements) ?? [],
+      payments: try values.decodeIfPresent([TripPayment].self, forKey: .payments) ?? [],
+      vehicles: try values.decodeIfPresent([LedgerVehicle].self, forKey: .vehicles) ?? [],
+      tripVehicles: try values.decodeIfPresent([TripVehicleAssignment].self, forKey: .tripVehicles)
+        ?? [],
+      transactionVehicles: try values.decodeIfPresent(
+        [TransactionVehicleAssignment].self, forKey: .transactionVehicles) ?? [],
+      maintenance: try values.decodeIfPresent([MaintenanceEntry].self, forKey: .maintenance) ?? [],
+      deadlines: try values.decodeIfPresent([VehicleDeadline].self, forKey: .deadlines) ?? [])
+  }
+
   public var isEmpty: Bool { trips.isEmpty && transactions.isEmpty }
 
   public func replacing(
@@ -122,7 +146,6 @@ public protocol LedgerWritingRepository: LedgerRepository {
   func save(trip: Trip) async throws
   func deleteTrip(id: UUID) async throws
 }
-
 public protocol LedgerFinanceRepository: LedgerWritingRepository {
   func save(transaction: LedgerTransaction, categoryID: UUID?) async throws
   func deleteTransaction(id: UUID) async throws

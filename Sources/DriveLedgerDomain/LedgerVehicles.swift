@@ -1,6 +1,8 @@
 import Foundation
 
-public struct LedgerVehicle: Identifiable, Equatable, Sendable {
+/// The amount and date belong to the genuine expense transaction with this same UUID.
+
+public struct LedgerVehicle: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let name: String
   public let plate: String
@@ -18,8 +20,7 @@ public struct LedgerVehicle: Identifiable, Equatable, Sendable {
     self.isArchived = isArchived
   }
 }
-
-public struct TripVehicleAssignment: Identifiable, Equatable, Sendable {
+public struct TripVehicleAssignment: Identifiable, Equatable, Sendable, Codable {
   public var id: UUID { tripID }
   public let tripID: UUID
   public let vehicleID: UUID
@@ -29,8 +30,7 @@ public struct TripVehicleAssignment: Identifiable, Equatable, Sendable {
     self.vehicleID = vehicleID
   }
 }
-
-public struct TransactionVehicleAssignment: Identifiable, Equatable, Sendable {
+public struct TransactionVehicleAssignment: Identifiable, Equatable, Sendable, Codable {
   public var id: UUID { transactionID }
   public let transactionID: UUID
   public let vehicleID: UUID
@@ -40,9 +40,7 @@ public struct TransactionVehicleAssignment: Identifiable, Equatable, Sendable {
     self.vehicleID = vehicleID
   }
 }
-
-/// The amount and date belong to the genuine expense transaction with this same UUID.
-public struct MaintenanceEntry: Identifiable, Equatable, Sendable {
+public struct MaintenanceEntry: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let vehicleID: UUID
   public let odometerKilometers: Int64
@@ -55,12 +53,10 @@ public struct MaintenanceEntry: Identifiable, Equatable, Sendable {
     self.notes = notes
   }
 }
-
-public enum VehicleDeadlineKind: String, CaseIterable, Sendable {
+public enum VehicleDeadlineKind: String, CaseIterable, Sendable, Codable {
   case registration, insurance, inspection, maintenance, other
 }
-
-public struct VehicleDeadline: Identifiable, Equatable, Sendable {
+public struct VehicleDeadline: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let vehicleID: UUID
   public let title: String
@@ -91,7 +87,6 @@ public struct VehicleDeadline: Identifiable, Equatable, Sendable {
     ).day
   }
 }
-
 public enum LedgerVehicleError: Error, Equatable, Sendable {
   case invalidVehicle(UUID)
   case missingVehicle(UUID)
@@ -99,7 +94,6 @@ public enum LedgerVehicleError: Error, Equatable, Sendable {
   case invalidMaintenance(UUID)
   case invalidDeadline(UUID)
 }
-
 public struct LedgerVehicleValidation: Sendable {
   private let snapshot: LedgerSnapshot
 
@@ -195,7 +189,6 @@ public struct LedgerVehicleValidation: Sendable {
       deadlines: snapshot.deadlines.filter { $0.vehicleID == vehicleID })
   }
 }
-
 public protocol LedgerVehicleRepository: LedgerFinanceRepository {
   func save(vehicle: LedgerVehicle) async throws
   func assignTrip(id: UUID, vehicleID: UUID?) async throws

@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 @ModelActor
-actor SwiftDataLedgerRepository: LedgerVehicleRepository {
+actor SwiftDataLedgerRepository: LedgerArchiveRepository {
   func save(trip: Trip) async throws {
     _ = try TripDraft(trip: trip).makeTrip()
     let current = try loadSnapshot()
@@ -228,6 +228,52 @@ actor SwiftDataLedgerRepository: LedgerVehicleRepository {
 
   private func validatedSnapshot() throws -> LedgerSnapshot {
     try loadSnapshot()
+  }
+
+  func replaceSnapshot(_ snapshot: LedgerSnapshot, expected: LedgerSnapshot) async throws {
+    let current = try loadSnapshot()
+    guard current.canonicalized() == expected.canonicalized() else {
+      throw LedgerArchiveError.staleSnapshot
+    }
+    try LedgerBackup.validate(snapshot)
+    try withSave { context in
+      try clear(TripRecord.self, in: context)
+      try clear(TransactionRecord.self, in: context)
+      try clear(CategoryRecord.self, in: context)
+      try clear(AssignmentRecord.self, in: context)
+      try clear(SettlementRecord.self, in: context)
+      try clear(PaymentRecord.self, in: context)
+      try clear(VehicleRecord.self, in: context)
+      try clear(TripVehicleRecord.self, in: context)
+      try clear(TransactionVehicleRecord.self, in: context)
+      try clear(MaintenanceRecord.self, in: context)
+      try clear(DeadlineRecord.self, in: context)
+      for trip in snapshot.trips { context.insert(TripRecord(trip: trip)) }
+      for transaction in snapshot.transactions {
+        context.insert(TransactionRecord(transaction: transaction))
+      }
+      for category in snapshot.categories { context.insert(CategoryRecord(category: category)) }
+      for assignment in snapshot.assignments {
+        context.insert(AssignmentRecord(assignment: assignment))
+      }
+      for settlement in snapshot.settlements {
+        context.insert(SettlementRecord(settlement: settlement))
+      }
+      for payment in snapshot.payments { context.insert(PaymentRecord(payment: payment)) }
+      for vehicle in snapshot.vehicles { context.insert(VehicleRecord(vehicle: vehicle)) }
+      for assignment in snapshot.tripVehicles {
+        context.insert(TripVehicleRecord(assignment: assignment))
+      }
+      for assignment in snapshot.transactionVehicles {
+        context.insert(TransactionVehicleRecord(assignment: assignment))
+      }
+      for entry in snapshot.maintenance { context.insert(MaintenanceRecord(entry: entry)) }
+      for deadline in snapshot.deadlines { context.insert(DeadlineRecord(deadline: deadline)) }
+    }
+  }
+
+  private func clear<Model: PersistentModel>(_ type: Model.Type, in context: ModelContext) throws {
+    for record in try context.fetch(FetchDescriptor<Model>()) { context.delete(record) }
   }
 
   func save(vehicle: LedgerVehicle) async throws {

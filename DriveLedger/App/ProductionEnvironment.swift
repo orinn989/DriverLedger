@@ -17,10 +17,20 @@ extension AppEnvironment {
     } catch {
       repository = UnavailableLedgerRepository()
     }
+    let cloud: (any LedgerCloudSynchronizing)?
+    if let archive = repository as? any LedgerArchiveRepository,
+      let identifier = Bundle.main.object(
+        forInfoDictionaryKey: "DriveLedgerCloudKitContainerIdentifier") as? String,
+      !identifier.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    {
+      cloud = NativeCloudLedgerSync(repository: archive, containerIdentifier: identifier)
+    } else {
+      cloud = nil
+    }
     return Self(
       local: repository,
       demo: { DemoLedgerRepository(asOf: $0) },
-      now: { Date() }, reminders: NativeDeadlineReminders.shared
+      now: { Date() }, reminders: NativeDeadlineReminders.shared, cloud: cloud
     )
   }()
 }
