@@ -41,3 +41,9 @@ Phase 5 code adds expanded calendar/custom periods, cached persisted summaries, 
 Phase 6 code adds vehicles and archival, per-vehicle linked reports, maintenance costs posted once as independent expenses, odometer validation and expiry management. Schema v3 retains all prior entities and adds vehicle metadata tables. Local validation passes 38 portable tests; real v1/v2 migration and new vehicle UI checks still need the next Apple CI run. Phase 7–9 remain outstanding.
 
 Run #10 passed Linux/macOS validation, the Simulator build and all 13 repository tests, including the two regressions discovered in #9. Its UI tests failed with snapshot/launch/termination errors on the Intel Simulator, so Apple UI verification remains open. The next run preboots the Simulator and stops UI tests at the first failure; use the ARM runner option to investigate the failure independently.
+
+## Current verification — resumed 2026-12-24
+
+Runs #11/#12 failed compilation on four incorrect `NavigationLink` initializers. `fe474b9` replaces them with destination/Label closures; [run #13](https://github.com/orinn989/DriverLedger/actions/runs/51570256190) has passed Linux validation and Simulator build and is running Apple tests. Phase 2–6 verification is still open until those results are inspected.
+
+Phase 7 implementation adds explicit Vietnamese speech/map entry, opt-in deadline notifications, CSV export and optional device authentication with privacy protection for editing sheets. Local validation passes 40 portable tests. Hosted capability tests and the new Apple integrations still require fresh CI/device verification; see [DEVICE_FEATURES.md](DEVICE_FEATURES.md). Phase 8/9 remain outstanding.

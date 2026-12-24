@@ -56,7 +56,6 @@ struct CategoryManagementView: View {
     .ledgerError($message)
   }
 }
-
 private struct CategoryEditorView: View {
   let category: LedgerCategory?
   let save: @MainActor (LedgerCategory) async throws -> Void
@@ -108,6 +107,6 @@ private struct CategoryEditorView: View {
         saving || name != (category?.name ?? "") || kind != (category?.kind ?? .expense)
       )
       .ledgerError($message)
-    }
+    }.ledgerPrivacyProtection()
   }
 }

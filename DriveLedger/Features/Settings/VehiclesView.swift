@@ -146,6 +146,9 @@ struct VehicleDetailView: View {
                 }.foregroundStyle(.primary)
               }
               .swipeActions { Button("Xóa", role: .destructive) { deletingDeadline = deadline } }
+              if !deadline.isCompleted, !vehicle.isArchived {
+                DeadlineReminderRow(deadline: deadline)
+              }
             }
             if !vehicle.isArchived { Button("Thêm hạn cần nhớ") { addingDeadline = true } }
           }
@@ -260,7 +263,7 @@ private struct VehicleEditorView: View {
             }.disabled(saving).accessibilityIdentifier("saveVehicle")
           }
         }.interactiveDismissDisabled().ledgerError($message)
-    }
+    }.ledgerPrivacyProtection()
   }
 }
 private struct VehicleExpenseEditorView: View {
@@ -335,7 +338,7 @@ private struct VehicleExpenseEditorView: View {
             }.disabled(saving)
           }
         }.interactiveDismissDisabled().ledgerError($message)
-    }
+    }.ledgerPrivacyProtection()
   }
 }
 private struct DeadlineEditorView: View {
@@ -392,7 +395,7 @@ private struct DeadlineEditorView: View {
             }.disabled(saving)
           }
         }.interactiveDismissDisabled().ledgerError($message)
-    }
+    }.ledgerPrivacyProtection()
   }
 }
 struct TripVehicleAssignmentView: View {
@@ -428,6 +431,32 @@ struct TripVehicleAssignmentView: View {
     }
     .navigationTitle("Phương tiện chuyến xe")
     .onAppear { selected = current }
+    .ledgerError($message)
+  }
+}
+private struct DeadlineReminderRow: View {
+  let deadline: VehicleDeadline
+  @Environment(LedgerViewModel.self) private var ledger
+  @State private var enabled = false
+  @State private var busy = false
+  @State private var message: String?
+
+  var body: some View {
+    Button(
+      enabled ? "Tắt nhắc hạn" : "Nhắc trước 7 ngày, lúc 8 giờ",
+      systemImage: enabled ? "bell.slash" : "bell.badge"
+    ) {
+      Task {
+        busy = true
+        defer { busy = false }
+        do {
+          try await ledger.setReminder(deadline: deadline, enabled: !enabled)
+          enabled = await ledger.reminderEnabled(deadlineID: deadline.id)
+        } catch { message = LedgerErrorMessage.text(for: error) }
+      }
+    }
+    .disabled(busy || ledger.demoEnabled)
+    .task(id: deadline.id) { enabled = await ledger.reminderEnabled(deadlineID: deadline.id) }
     .ledgerError($message)
   }
 }

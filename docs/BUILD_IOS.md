@@ -17,6 +17,8 @@ Pushes to `main`, pull requests, and manual dispatch run [iOS CI](../.github/wor
 
 ## Simulator Browser
 
+CI saves `DriveLedger-Repository.xcresult` and `DriveLedger-UI.xcresult` separately. Repository/migration verification runs first; UI automation runs after it even when repository assertions fail, preserving independent diagnostics. PNGs come from the UI result bundle.
+
 On a Mac with Codex's [Build iOS Apps plugin](https://github.com/openai/plugins/tree/main/plugins/build-ios-apps), build the app, choose an available iPhone Simulator UDID, and run the following from the project root. Boot the selected simulator if it is shut down.
 
 ```bash

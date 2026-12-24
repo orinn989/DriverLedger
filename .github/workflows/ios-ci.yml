@@ -35,7 +35,7 @@ jobs:
     runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     env:
-      RESULT_BUNDLE_PATH: build/test-results/DriveLedger.xcresult
+      RESULT_BUNDLE_PATH: build/test-results/DriveLedger-UI.xcresult
     steps:
       - uses: actions/checkout@v6
       - name: Identify the Xcode toolchain
@@ -50,10 +50,16 @@ jobs:
         id: ios_build
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: scripts/build_ios.sh simulator
-      - name: Run repository and iPhone Simulator UI tests
+      - name: Run SwiftData migration and repository tests
+        id: repository_tests
+        if: ${{ !cancelled() && steps.ios_build.outcome == 'success' }}
+        env:
+          RESULT_BUNDLE_PATH: build/test-results/DriveLedger-Repository.xcresult
+        run: scripts/test_ios.sh -only-testing:DriveLedgerTests
+      - name: Run iPhone Simulator UI tests
         id: ios_tests
         if: ${{ !cancelled() && steps.ios_build.outcome == 'success' }}
-        run: scripts/test_ios.sh
+        run: scripts/test_ios.sh -only-testing:DriveLedgerUITests
       - name: Export Simulator PNG screenshots
         if: ${{ !cancelled() && steps.ios_tests.outcome != 'skipped' }}
         run: bash scripts/export_simulator_screenshots.sh

@@ -6,6 +6,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0DE00000000000000000070 /* CapabilityBoundaryTests.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000071 /* CapabilityBoundaryTests.swift */; };
+		C0DE00000000000000000060 /* NativeCapabilities.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000061 /* NativeCapabilities.swift */; };
+		C0DE00000000000000000062 /* PrivacySettingsView.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000063 /* PrivacySettingsView.swift */; };
+		C0DE00000000000000000064 /* LedgerExportView.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000065 /* LedgerExportView.swift */; };
+		C0DE00000000000000000066 /* VoiceInputSheet.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000067 /* VoiceInputSheet.swift */; };
+		C0DE00000000000000000068 /* MapLookupSheet.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000069 /* MapLookupSheet.swift */; };
 		C0DE00000000000000000050 /* LedgerSchemaV3.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000051 /* LedgerSchemaV3.swift */; };
 		C0DE00000000000000000052 /* VehiclesView.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000053 /* VehiclesView.swift */; };
 		C0DE00000000000000000040 /* TransactionEditorView.swift in Sources */ = { isa = PBXBuildFile; fileRef = C0DE00000000000000000041 /* TransactionEditorView.swift */; };
@@ -156,6 +162,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0DE00000000000000000071 /* CapabilityBoundaryTests.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapabilityBoundaryTests.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000061 /* NativeCapabilities.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCapabilities.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000063 /* PrivacySettingsView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacySettingsView.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000065 /* LedgerExportView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerExportView.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000067 /* VoiceInputSheet.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInputSheet.swift; sourceTree = "<group>"; };
+		C0DE00000000000000000069 /* MapLookupSheet.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapLookupSheet.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000051 /* LedgerSchemaV3.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerSchemaV3.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000053 /* VehiclesView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclesView.swift; sourceTree = "<group>"; };
 		C0DE00000000000000000041 /* TransactionEditorView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionEditorView.swift; sourceTree = "<group>"; };
@@ -395,6 +407,7 @@
 				8DC323B49F6195B01D89569C /* LedgerPreviews.swift */,
 				B6ED89DEB50AFC389322F3EA /* LedgerViewModel.swift */,
 				A1B2C3D4E5F60718293A4B14 /* ProductionEnvironment.swift */,
+				C0DE00000000000000000061 /* NativeCapabilities.swift */,
 				C0DE00000000000000000011 /* UITestEnvironment.swift */,
 			);
 			path = App;
@@ -456,6 +469,8 @@
 			isa = PBXGroup;
 			children = (
 				AC8F98BD9779B3C8C335FF78 /* SettingsView.swift */,
+				C0DE00000000000000000063 /* PrivacySettingsView.swift */,
+				C0DE00000000000000000065 /* LedgerExportView.swift */,
 				C0DE00000000000000000053 /* VehiclesView.swift */,
 			);
 			path = Settings;
@@ -475,6 +490,8 @@
 			isa = PBXGroup;
 			children = (
 				02C13AA98AC6FB8847B52EDC /* TripsView.swift */,
+				C0DE00000000000000000067 /* VoiceInputSheet.swift */,
+				C0DE00000000000000000069 /* MapLookupSheet.swift */,
 				C0DE00000000000000000021 /* TripEditorView.swift */,
 				C0DE00000000000000000045 /* TripSettlementView.swift */,
 			);
@@ -546,6 +563,7 @@
 			isa = PBXGroup;
 			children = (
 				C0DE00000000000000000003 /* LedgerRepositoryTests.swift */,
+				C0DE00000000000000000071 /* CapabilityBoundaryTests.swift */,
 			);
 			path = DriveLedgerTests;
 			sourceTree = "<group>";
@@ -706,6 +724,11 @@
 				A1B2C3D4E5F60718293A4B02 /* SwiftDataLedgerRepository.swift in Sources */,
 				A1B2C3D4E5F60718293A4B03 /* LedgerStore.swift in Sources */,
 				A1B2C3D4E5F60718293A4B04 /* ProductionEnvironment.swift in Sources */,
+				C0DE00000000000000000060 /* NativeCapabilities.swift in Sources */,
+				C0DE00000000000000000062 /* PrivacySettingsView.swift in Sources */,
+				C0DE00000000000000000064 /* LedgerExportView.swift in Sources */,
+				C0DE00000000000000000066 /* VoiceInputSheet.swift in Sources */,
+				C0DE00000000000000000068 /* MapLookupSheet.swift in Sources */,
 				C0DE00000000000000000010 /* UITestEnvironment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -723,6 +746,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C0DE00000000000000000004 /* LedgerRepositoryTests.swift in Sources */,
+				C0DE00000000000000000070 /* CapabilityBoundaryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -780,6 +804,10 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = DriveLedger;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Xác thực để mở sổ thu chi khi bạn bật khóa ứng dụng.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Dùng micro để nhập địa điểm bằng giọng nói khi bạn nhấn ghi âm.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Chuyển lời nói tiếng Việt thành nội dung địa điểm để bạn kiểm tra trước khi lưu.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Lấy vị trí hiện tại khi bạn chọn dùng vị trí trên bản đồ.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -800,6 +828,10 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = DriveLedger;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Xác thực để mở sổ thu chi khi bạn bật khóa ứng dụng.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Dùng micro để nhập địa điểm bằng giọng nói khi bạn nhấn ghi âm.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Chuyển lời nói tiếng Việt thành nội dung địa điểm để bạn kiểm tra trước khi lưu.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Lấy vị trí hiện tại khi bạn chọn dùng vị trí trên bản đồ.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

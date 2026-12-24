@@ -20,7 +20,7 @@ extension AppEnvironment {
     return Self(
       local: repository,
       demo: { DemoLedgerRepository(asOf: $0) },
-      now: { Date() }
+      now: { Date() }, reminders: NativeDeadlineReminders.shared
     )
   }()
 }

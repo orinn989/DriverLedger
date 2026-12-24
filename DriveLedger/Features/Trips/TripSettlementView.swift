@@ -183,9 +183,9 @@ private struct TripPaymentEditorView: View {
       }
       .interactiveDismissDisabled()
       .ledgerError($message)
-    }
-    .environment(\.locale, LedgerFormat.locale)
-    .environment(\.calendar, LedgerCalendar.vietnam)
-    .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
+    }.ledgerPrivacyProtection()
+      .environment(\.locale, LedgerFormat.locale)
+      .environment(\.calendar, LedgerCalendar.vietnam)
+      .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
   }
 }

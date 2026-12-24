@@ -3,7 +3,10 @@ import SwiftUI
 
 typealias TripSaveAction = @MainActor (Trip) async throws -> Void
 typealias TripDeleteAction = @MainActor (UUID) async throws -> Void
-
+private enum RouteInputTool: Hashable, Identifiable {
+  case voiceStart, voiceDestination, mapStart, mapDestination
+  var id: Self { self }
+}
 struct TripEditorView: View {
   let save: TripSaveAction
   private let original: TripDraft
@@ -13,6 +16,7 @@ struct TripEditorView: View {
   @State private var saving = false
   @State private var message: String?
   @State private var discard = false
+  @State private var routeTool: RouteInputTool?
 
   init(trip: Trip? = nil, save: @escaping TripSaveAction) {
     let draft = TripDraft(trip: trip)
@@ -26,12 +30,8 @@ struct TripEditorView: View {
     NavigationStack {
       Form {
         Section("Hành trình") {
-          TextField("Điểm đón", text: $draft.start)
-            .autocorrectionDisabled()
-            .accessibilityIdentifier("tripStart")
-          TextField("Điểm đến", text: $draft.destination)
-            .autocorrectionDisabled()
-            .accessibilityIdentifier("tripDestination")
+          routeField("Điểm đón", text: $draft.start, id: "tripStart", isStart: true)
+          routeField("Điểm đến", text: $draft.destination, id: "tripDestination", isStart: false)
           DatePicker("Khởi hành", selection: $draft.startedAt)
           if draft.status == .completed {
             DatePicker("Kết thúc", selection: $draft.endedAt)
@@ -96,10 +96,47 @@ struct TripEditorView: View {
       } message: {
         Text(message ?? "")
       }
+    }.ledgerPrivacyProtection()
+      .environment(\.locale, LedgerFormat.locale)
+      .environment(\.calendar, LedgerCalendar.vietnam)
+      .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
+      .sheet(item: $routeTool) { tool in
+        switch tool {
+        case .voiceStart, .voiceDestination:
+          VoiceInputSheet { applyRoute($0, tool: tool) }
+        case .mapStart, .mapDestination:
+          MapLookupSheet(query: tool == .mapStart ? draft.start : draft.destination) {
+            applyRoute($0, tool: tool)
+          }
+        }
+      }
+  }
+
+  private func routeField(_ title: String, text: Binding<String>, id: String, isStart: Bool)
+    -> some View
+  {
+    HStack {
+      TextField(title, text: text).autocorrectionDisabled().accessibilityIdentifier(id)
+      Menu {
+        Button("Đọc tiếng Việt", systemImage: "mic") {
+          routeTool = isStart ? .voiceStart : .voiceDestination
+        }
+        Button("Tìm trên bản đồ", systemImage: "map") {
+          routeTool = isStart ? .mapStart : .mapDestination
+        }
+      } label: {
+        Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44)
+      }
+      .accessibilityLabel("Cách nhập \(title.lowercased())")
     }
-    .environment(\.locale, LedgerFormat.locale)
-    .environment(\.calendar, LedgerCalendar.vietnam)
-    .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
+  }
+
+  private func applyRoute(_ text: String, tool: RouteInputTool) {
+    if tool == .voiceStart || tool == .mapStart {
+      draft.start = text
+    } else {
+      draft.destination = text
+    }
   }
 
   private func amountField(_ title: String, text: Binding<String>, id: String) -> some View {
@@ -124,7 +161,6 @@ struct TripEditorView: View {
     }
   }
 }
-
 enum LedgerErrorMessage {
   static func text(for error: any Error) -> String {
     switch error {
@@ -162,6 +198,14 @@ enum LedgerErrorMessage {
       "Vui lòng nhập tên hạn cần nhớ và ngày hợp lệ."
     case LedgerVehicleError.invalidAssignment, LedgerVehicleError.missingVehicle:
       "Không tìm thấy phương tiện hoặc dữ liệu cần gán. Vui lòng tải lại."
+    case LedgerCapabilityError.notificationsDenied:
+      "Chưa có quyền thông báo. Bạn có thể cấp quyền cho DriveLedger trong Cài đặt."
+    case LedgerCapabilityError.deadlineExpired:
+      "Hạn này đã được xử lý, đã qua hạn hoặc không còn thời điểm phù hợp để nhắc."
+    case LedgerCapabilityError.tooManyReminders:
+      "Đã bật 60 nhắc hạn. Tắt bớt một nhắc hạn trước khi thêm."
+    case LedgerCapabilityError.unavailable:
+      "Tính năng này chưa khả dụng trong cấu hình hiện tại."
     default:
       "Không thể lưu dữ liệu. Dữ liệu đã nhập vẫn được giữ để bạn thử lại."
     }

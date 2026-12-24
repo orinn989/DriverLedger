@@ -3,7 +3,6 @@ import SwiftUI
 
 typealias TransactionSaveAction = @MainActor (LedgerTransaction, UUID?) async throws -> Void
 typealias TransactionDeleteAction = @MainActor (UUID) async throws -> Void
-
 struct TransactionEditorView: View {
   let categories: [LedgerCategory]
   let save: TransactionSaveAction
@@ -93,9 +92,9 @@ struct TransactionEditorView: View {
         Button("Tiếp tục sửa", role: .cancel) {}
       }
       .ledgerError($message, title: "Chưa thể lưu thu chi")
-    }
-    .environment(\.locale, LedgerFormat.locale)
-    .environment(\.calendar, LedgerCalendar.vietnam)
-    .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
+    }.ledgerPrivacyProtection()
+      .environment(\.locale, LedgerFormat.locale)
+      .environment(\.calendar, LedgerCalendar.vietnam)
+      .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
   }
 }

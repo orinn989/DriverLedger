@@ -97,6 +97,21 @@ final class LedgerViewModel {
   private func refreshLiveData() async throws {
     let snapshot = try await environment.local.load()
     state = .loaded(try LedgerPresentation(snapshot: snapshot, asOf: environment.now()))
+    await environment.reminders?.synchronize(deadlines: snapshot.deadlines, now: environment.now())
+  }
+
+  func reminderEnabled(deadlineID: UUID) async -> Bool {
+    await environment.reminders?.isEnabled(deadlineID: deadlineID) ?? false
+  }
+
+  func setReminder(deadline: VehicleDeadline, enabled: Bool) async throws {
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let reminders = environment.reminders else { throw LedgerCapabilityError.unavailable }
+    if enabled {
+      try await reminders.enable(deadline: deadline, now: environment.now())
+    } else {
+      await reminders.disable(deadlineID: deadline.id)
+    }
   }
 
   private func financeRepository() throws -> any LedgerFinanceRepository {
@@ -189,6 +204,9 @@ final class LedgerViewModel {
       let snapshot = try await environment.repository(demoEnabled: demoEnabled, asOf: asOf).load()
       try Task.checkCancellation()
       state = .loaded(try LedgerPresentation(snapshot: snapshot, asOf: asOf))
+      if !demoEnabled {
+        await environment.reminders?.synchronize(deadlines: snapshot.deadlines, now: asOf)
+      }
     } catch is CancellationError {
       return
     } catch {

@@ -6,6 +6,8 @@ The user authorized autonomous completion of the entire Phase 1–9 roadmap, com
 
 ## Current checkpoint — 2026-12-24, resumed at 17:54 ICT
 
+Latest code: `fe474b9` is pushed and run #13 (`51570256190`, Xcode job `159386948148`) has passed Linux and Simulator build, with tests still running. Phase 7 is implemented locally (speech/maps/reminders/CSV/app lock), with all app source references and Vietnamese permission strings. Local checks pass 40 portable tests; hosted capability tests and Apple compilation of the new integrations are pending. CI is being split to save repository/UI bundles independently. Commit this work before Phase 8 changes; don't cancel #13 before collecting its result.
+
 - Phase 1 baseline passed runs #6–8. Phase 2–6 implementation is pushed through `2e42c86`; documentation-only commit `7765c71` was local when this session resumed.
 - Run #9 passed both demo/persisted UI tests and exported 5 real Simulator PNGs. It exposed a failed-save context-cache leak and non-deterministic floating-point distance sums.
 - `a08f8bf` fixed persistence with disposable non-autosaving contexts and deterministic UUID aggregation. Run #10 passed Linux/macOS Swift validation, Simulator build, and all 13 repository tests, including both regressions. UI tests failed with Settings lookup, snapshot/termination/launch timeouts on Intel; the overall run was not green.

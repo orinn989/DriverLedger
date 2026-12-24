@@ -11,6 +11,8 @@ struct AppCoordinator: View {
   @State private var tab: AppTab = .dashboard
   @State private var reloadCount = 0
   @State private var ledger: LedgerViewModel
+  @State private var privacy = AppPrivacyController()
+  @Environment(\.scenePhase) private var scenePhase
 
   init(environment: AppEnvironment) {
     _ledger = State(initialValue: LedgerViewModel(environment: environment))
@@ -84,6 +86,20 @@ struct AppCoordinator: View {
     .environment(\.calendar, LedgerCalendar.vietnam)
     .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
     .environment(ledger)
+    .environment(privacy)
+    .environment(\.ledgerPrivacy, privacy)
+    .allowsHitTesting(!privacy.locked && scenePhase == .active)
+    .accessibilityHidden(privacy.locked || scenePhase != .active)
+    .overlay {
+      if privacy.locked {
+        LedgerLockScreen().environment(privacy)
+      } else if scenePhase != .active {
+        LedgerStyle.canvas.ignoresSafeArea()
+      }
+    }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .background { privacy.lock() }
+    }
     .task(id: request) {
       await ledger.load(demoEnabled: request.demoEnabled)
     }

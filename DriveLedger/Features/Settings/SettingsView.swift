@@ -33,6 +33,18 @@ struct SettingsView: View {
         LabeledContent("Đơn vị tiền tệ", value: "VND")
         LabeledContent("Múi giờ báo cáo", value: "Việt Nam (UTC+7)")
       }
+      Section("Dữ liệu và bảo mật") {
+        NavigationLink {
+          LedgerExportView()
+        } label: {
+          Label("Xuất báo cáo CSV", systemImage: "square.and.arrow.up")
+        }
+        NavigationLink {
+          PrivacySettingsView()
+        } label: {
+          Label("Quyền riêng tư và khóa sổ", systemImage: "lock.shield")
+        }
+      }
     }
   }
 }
