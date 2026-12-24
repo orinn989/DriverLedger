@@ -11,7 +11,8 @@ enum LedgerStyle {
   @MainActor
   static func configureTabBarAppearance() {
     let appearance = UITabBarAppearance()
-    appearance.configureWithDefaultBackground()
+    appearance.configureWithOpaqueBackground()
+    appearance.backgroundColor = .systemBackground
     for item in [
       appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance,
       appearance.compactInlineLayoutAppearance,

@@ -35,6 +35,8 @@ struct AppCoordinator: View {
         }
         .navigationTitle("Tổng quan")
       }
+      .toolbarBackground(LedgerStyle.surface, for: .tabBar)
+      .toolbarBackground(.visible, for: .tabBar)
       .tabItem { Label("Tổng quan", systemImage: "square.grid.2x2") }
       .tag(AppTab.dashboard)
 
@@ -47,6 +49,8 @@ struct AppCoordinator: View {
         }
         .navigationTitle("Chuyến xe")
       }
+      .toolbarBackground(LedgerStyle.surface, for: .tabBar)
+      .toolbarBackground(.visible, for: .tabBar)
       .tabItem { Label("Chuyến xe", systemImage: "car.side") }
       .tag(AppTab.trips)
 
@@ -61,6 +65,8 @@ struct AppCoordinator: View {
         }
         .navigationTitle("Thu chi")
       }
+      .toolbarBackground(LedgerStyle.surface, for: .tabBar)
+      .toolbarBackground(.visible, for: .tabBar)
       .tabItem { Label("Thu chi", systemImage: "wallet.bifold") }
       .tag(AppTab.transactions)
 
@@ -70,6 +76,8 @@ struct AppCoordinator: View {
         }
         .navigationTitle("Báo cáo")
       }
+      .toolbarBackground(LedgerStyle.surface, for: .tabBar)
+      .toolbarBackground(.visible, for: .tabBar)
       .tabItem { Label("Báo cáo", systemImage: "chart.bar.xaxis") }
       .tag(AppTab.reports)
 
@@ -77,6 +85,8 @@ struct AppCoordinator: View {
         SettingsView(demoEnabled: $demoEnabled, cloudConfigured: ledger.cloudConfigured)
           .navigationTitle("Cá nhân")
       }
+      .toolbarBackground(LedgerStyle.surface, for: .tabBar)
+      .toolbarBackground(.visible, for: .tabBar)
       .tabItem { Label("Cá nhân", systemImage: "person.crop.circle") }
       .tag(AppTab.settings)
     }
