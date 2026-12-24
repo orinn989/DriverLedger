@@ -1,6 +1,8 @@
 # DriveLedger trên VPS Hardcore
 
-Đích chính: **https://easyhouse.site/DriverLedger/**. Địa chỉ HTTPS tạm trong lúc DNS cập nhật: **https://driverledger.160-191-55-253.sslip.io/DriverLedger/**. GitHub Pages vẫn hoạt động tại https://orinn989.github.io/DriverLedger/.
+Đích chính: **https://easyhouse.site/DriverLedger/**. Địa chỉ HTTPS dự phòng theo IP: **https://driverledger.160-191-55-253.sslip.io/DriverLedger/**. GitHub Pages vẫn hoạt động tại https://orinn989.github.io/DriverLedger/.
+
+Đã xác minh ngày 25-12-2026: DNS Tenten trỏ đúng IP, chứng chỉ HTTPS hợp lệ, HTTP tự chuyển sang HTTPS. WebKit điện thoại và Chromium đều qua lưu sổ/tải lại/ngoại tuyến trên tên miền chính. [Actions run #3](https://github.com/orinn989/DriverLedger/actions/runs/51632397961) qua đủ 54 kiểm thử, build và xuất bản.
 
 ## Cập nhật tự động
 

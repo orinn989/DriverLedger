@@ -4,7 +4,7 @@
 
 The user replaced the iOS/Sideloadly delivery target with a website to bookmark or add to their phone's home screen. Implement in `web/`, keep all native source intact, reuse the financial contract and provide a deployed URL. The web app uses exact checked Int64 VND, Vietnam calendar boundaries, asynchronous local IndexedDB storage, explicit read-only demo, trip/transaction/payment/vehicle management, reports, CSV and validated backup/restore. Browser-only reminders and typed/dictation fallbacks replace native-only integrations; do not promise scheduled notifications while closed. Store no personal ledger data on the server. The historical native phases below remain a record of previous work, not the active delivery gate.
 
-GitHub Actions builds and tests the static PWA before deploying to GitHub Pages at `https://orinn989.github.io/DriverLedger/`. No VPS, Apple signing, CloudKit or backend account is required. See [WEB.md](WEB.md) for use, backups and deployment; [WORK_LOG.md](WORK_LOG.md) records the current verification checkpoint.
+GitHub Actions builds and tests the static PWA, publishes the verified release to GitHub Pages, and the authorized Hardcore VPS pulls it atomically. The primary URL is `https://easyhouse.site/DriverLedger/`; `https://orinn989.github.io/DriverLedger/` remains the publishing channel and fallback. No Apple signing, CloudKit or ledger backend account is required. See [WEB.md](WEB.md) for use, backups and deployment; [WORK_LOG.md](WORK_LOG.md) records the current verification checkpoint.
 
 | Web delivery item | State |
 | --- | --- |
@@ -16,7 +16,7 @@ GitHub Actions builds and tests the static PWA before deploying to GitHub Pages 
 | Validated JSON preview/merge/replace and atomic recovery | Implemented and tested |
 | Offline app shell, explicit updates and home-screen metadata | Implemented and tested in browsers |
 | Browser QA, screenshot artifacts and GitHub Pages automation | Complete: [green run #1](https://github.com/orinn989/DriverLedger/actions/runs/51628168400), 26 unit/storage + 22 browser tests, 10 PNGs; public URL and offline behavior verified on WebKit/Chromium |
-| Hardcore VPS hosting and automated update | Deployed and verified at HTTPS temporary hostname; easyhouse.site configured, awaiting registrar nameserver correction. See [VPS.md](VPS.md) and [WORK_LOG.md](WORK_LOG.md). |
+| Hardcore VPS hosting and automated update | Complete: easyhouse.site HTTPS, HTTP redirects, WebKit/Chromium persistence and offline checks passed; automatic two-minute update service active. See [VPS.md](VPS.md) and [WORK_LOG.md](WORK_LOG.md). |
 | Physical iPhone home-screen install and VoiceOver | Requires the user's device; not claimed as tested |
 
 Native-only speech recognition, scheduled notifications, biometric lock and CloudKit are replaced by documented browser alternatives or excluded from this local web scope. This is not a claim that native Phase 1–9 release acceptance is complete.

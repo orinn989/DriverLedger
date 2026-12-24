@@ -1,6 +1,6 @@
 # DriverLedger work log
 
-## Active VPS delivery — 2026-12-25
+## Completed VPS delivery — 2026-12-25
 
 The user explicitly requested deployment to the existing Hardcore VPS and then authorized SSH MCP for `wcsmp-hardcore`. They chose `easyhouse.site`. Local SSH authentication failed, so the authorized MCP connection is used. Do not use the proxy/SMP hosts. Preserve Minecraft/wallet services, native iOS 17/Swift 6 and browser-local data.
 
@@ -10,11 +10,13 @@ Installed Caddy from Ubuntu packages, preserved `/etc/caddy/Caddyfile.before-dri
 
 **Working VPS URL:** https://driverledger.160-191-55-253.sslip.io/DriverLedger/. Public certificate validates. Independent public-origin WebKit-phone and Chromium smoke checks returned HTTP 200, verified manifest scope, persisted a synthetic trip across reload, worked offline and reported no page errors. Evidence: ignored build/web-vps-*.png. These are browser checks, not physical-iPhone acceptance.
 
-**Final domain checkpoint at 00:14 ICT:** The user corrected registrar delegation. Google and Cloudflare now both resolve easyhouse.site to 160.191.55.253; Google NS returns ns-a1/ns-a2/ns-a3.tenten.vn. Earlier authoritative parent queries showed stale Cloudflare NS, and Caddy's initial certificate attempts hit DNS validation failures. Let’s Encrypt returned retry-after **2026-12-24 17:20:11 UTC (00:20:11 ICT on Dec 25)**. Do not send another production issuance request before this time. The live temporary hostname has a valid certificate and passed WebKit/Chromium/offline checks. A final Caddyfile using the explicit Let’s Encrypt issuer (avoiding the deprecated legacy ZeroSSL fallback in Ubuntu's package) is validated at `/tmp/driverledger-setup-20261224/Caddyfile.final`; install it to `/etc/caddy/Caddyfile` and reload Caddy after the retry-after time. Then verify https://easyhouse.site/DriverLedger/ and run the public-origin smoke script with the domain, record completion and push documentation. Do not claim custom-domain HTTPS before verification.
+**Custom domain completed at 00:21 ICT:** The user corrected Tenten registrar delegation. Google and Cloudflare resolve easyhouse.site to 160.191.55.253 and NS to ns-a1/ns-a2/ns-a3.tenten.vn. Initial DNS failures caused a temporary Let’s Encrypt validation cooldown; waited past the specified retry-after (00:20:11 ICT), installed the validated final Caddyfile using the explicit Let’s Encrypt issuer and reloaded Caddy. Certificate issuance succeeded. https://easyhouse.site/DriverLedger/ returns HTTP 200 with normal certificate validation. Public WebKit-phone and Chromium smoke checks both verified HTTP-root redirection to the HTTPS app, manifest scope, durable synthetic-trip save/reload and offline reload, with no page errors. Evidence: ignored build/web-domain-*.png. No personal data was uploaded.
 
-Brave's Tenten DNS records were correctly configured; the separate domain management tab was opened via CUA, but captures failed after switching to it. No registrar changes were submitted by the agent. The user completed delegation manually. CUA activity is closed.
+[Web PWA run #3](https://github.com/orinn989/DriverLedger/actions/runs/51632397961) at `7abc6f0` passed all 54 tests, build and Pages deployment. Caddy and the updater timer are active; the service's actual first-install and no-change executions succeeded. Main URL is **https://easyhouse.site/DriverLedger/**. All feasible hosting work is complete; real-iPhone home-screen/VoiceOver acceptance still needs the user's device. No follow-up automation is needed.
 
-Moving from Pages or the temporary hostname to easyhouse.site requires JSON export/import because IndexedDB is per origin. VPS hosts static app files only. See docs/VPS.md. No quota heartbeat is currently active; the earlier heartbeat was deleted after Pages delivery.
+Brave's Tenten DNS records were read and the separate domain management tab opened via CUA; captures then failed, so no registrar changes were submitted by the agent. The user completed delegation manually. CUA activity is closed.
+
+Moving from Pages or the temporary hostname to easyhouse.site requires JSON export/import because IndexedDB is per origin. VPS hosts static app files only. See docs/VPS.md. No quota heartbeat is active; the earlier heartbeat was deleted after Pages delivery. Hosting is complete and requires no new schedule.
 
 ## Completed GitHub Pages delivery — 2026-12-24
 

@@ -1,8 +1,8 @@
 # Dùng DriveLedger trên web
 
-Địa chỉ triển khai: **https://orinn989.github.io/DriverLedger/**. Workflow [Web PWA](../.github/workflows/web.yml) tự kiểm thử, build và triển khai sau khi thay đổi `web/` được push lên `main`. Không cần VPS, tài khoản Apple Developer, iCloud hay ký IPA.
+Địa chỉ chính: **https://easyhouse.site/DriverLedger/** trên VPS Hardcore. Bản dự phòng và kênh xuất bản: **https://orinn989.github.io/DriverLedger/**. Workflow [Web PWA](../.github/workflows/web.yml) tự kiểm thử, build và xuất bản khi thay đổi web được push lên `main`; VPS kiểm tra bản đã xác minh khoảng hai phút một lần. Không cần tài khoản Apple Developer, iCloud hay ký IPA.
 
-Người dùng đã chọn dùng VPS Hardcore hiện có với `easyhouse.site`; xem [VPS.md](VPS.md). Pages tiếp tục làm kênh xuất bản đã qua kiểm thử và địa chỉ dự phòng. Chuyển tên miền cần xuất/khôi phục JSON vì dữ liệu trình duyệt không tự chuyển giữa các origin.
+Xem [VPS.md](VPS.md) để vận hành. **Chuyển tên miền cần xuất/khôi phục JSON** vì dữ liệu trình duyệt không tự chuyển giữa các origin.
 
 ## Trên điện thoại
 

@@ -2,11 +2,13 @@
 
 Sổ tài xế tiếng Việt dùng trên điện thoại và máy tính, lưu dữ liệu cục bộ.
 
-**Bản web/PWA:** https://orinn989.github.io/DriverLedger/
+**Dùng ứng dụng:** https://easyhouse.site/DriverLedger/
 
-Theo yêu cầu mới, bản web cũng được triển khai trên VPS Hardcore cho `easyhouse.site`. Xem [vận hành VPS và chuyển dữ liệu](docs/VPS.md). GitHub vẫn tự kiểm thử/build; VPS tự lấy bản đã xác minh, không cần đưa khóa SSH vào GitHub.
+Bản dự phòng: https://orinn989.github.io/DriverLedger/
 
-Mở bằng Safari rồi chọn **Chia sẻ → Thêm vào Màn hình chính**. Không cần VPS, tài khoản Apple Developer hoặc iCloud. GitHub Actions kiểm thử, build và triển khai lên GitHub Pages sau mỗi thay đổi web trên `main`.
+VPS Hardcore phục vụ ứng dụng qua HTTPS và tự lấy bản đã qua kiểm thử từ GitHub khoảng hai phút một lần. Xem [vận hành VPS và chuyển dữ liệu](docs/VPS.md). Không cần đưa khóa SSH vào GitHub.
+
+Mở bằng Safari rồi chọn **Chia sẻ → Thêm vào Màn hình chính**. Không cần tài khoản Apple Developer hoặc iCloud. GitHub Actions kiểm thử, build và xuất bản sau mỗi thay đổi web trên `main`; VPS tự cập nhật bản đã xác minh.
 
 - Ghi và sửa chuyến xe; tìm kiếm, lọc trạng thái, nền tảng và phương tiện.
 - Thu chi, danh mục, thanh toán từng phần, hoa hồng và công nợ.
