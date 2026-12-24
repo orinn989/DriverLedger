@@ -6,6 +6,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C0DE00000000000000000010 /* UITestEnvironment.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = C0DE00000000000000000011 /* UITestEnvironment.swift */;
+		};
 		92AECCC6E52B7E254546CB62 /* AppCoordinator.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = C909D33D5D4C546264CE6B91 /* AppCoordinator.swift */;
@@ -142,6 +146,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C0DE00000000000000000011 /* UITestEnvironment.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = UITestEnvironment.swift;
+			sourceTree = "<group>";
+		};
 		C909D33D5D4C546264CE6B91 /* AppCoordinator.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -363,6 +373,7 @@
 				8DC323B49F6195B01D89569C /* LedgerPreviews.swift */,
 				B6ED89DEB50AFC389322F3EA /* LedgerViewModel.swift */,
 				A1B2C3D4E5F60718293A4B14 /* ProductionEnvironment.swift */,
+				C0DE00000000000000000011 /* UITestEnvironment.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -659,6 +670,7 @@
 				A1B2C3D4E5F60718293A4B02 /* SwiftDataLedgerRepository.swift in Sources */,
 				A1B2C3D4E5F60718293A4B03 /* LedgerStore.swift in Sources */,
 				A1B2C3D4E5F60718293A4B04 /* ProductionEnvironment.swift in Sources */,
+				C0DE00000000000000000010 /* UITestEnvironment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

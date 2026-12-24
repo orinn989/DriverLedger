@@ -20,10 +20,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  linux:
+    name: Validate Swift on Linux
+    runs-on: ubuntu-24.04
+    container: swift:6.2.3-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run Swift validation and domain tests
+        run: scripts/validate_swift.sh
+
   ios:
     name: Build and test on Xcode
     runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 30
+    env:
+      RESULT_BUNDLE_PATH: build/test-results/DriveLedger.xcresult
     steps:
       - uses: actions/checkout@v6
       - name: Identify the Xcode toolchain
@@ -38,9 +50,13 @@ jobs:
         id: ios_build
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: scripts/build_ios.sh simulator
-      - name: Run iPhone Simulator smoke test
+      - name: Run repository and iPhone Simulator UI tests
+        id: ios_tests
         if: ${{ !cancelled() && steps.ios_build.outcome == 'success' }}
         run: scripts/test_ios.sh
+      - name: Export Simulator PNG screenshots
+        if: ${{ !cancelled() && steps.ios_tests.outcome != 'skipped' }}
+        run: bash scripts/export_simulator_screenshots.sh
       - name: Upload XCTest results
         if: always()
         uses: actions/upload-artifact@v6
@@ -48,3 +64,10 @@ jobs:
           name: ios-test-results
           path: build/test-results/*.xcresult
           if-no-files-found: ignore
+      - name: Upload Simulator PNG screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ios-simulator-screenshots
+          path: build/screenshots/
+          if-no-files-found: warn

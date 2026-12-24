@@ -28,7 +28,7 @@ final class DriveLedgerUITests: XCTestCase {
     enableDemo.tap()
     XCTAssertTrue(demoBanner.waitForExistence(timeout: 5))
     let dashboard = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-    dashboard.name = "DriveLedger – Demo Dashboard"
+    dashboard.name = "demo-dashboard"
     dashboard.lifetime = .keepAlways
     add(dashboard)
 
@@ -52,6 +52,61 @@ final class DriveLedgerUITests: XCTestCase {
     tabs.buttons["Tổng quan"].tap()
     XCTAssertTrue(enableDemo.waitForExistence(timeout: 5))
     XCTAssertFalse(demoBanner.exists)
+  }
+
+  @MainActor
+  func testPersistedLedgerFeedsDashboardAndReportsAfterRelaunch() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-DriveLedgerDemoEnabled", "NO"]
+    app.launchEnvironment["DRIVELEDGER_UI_TEST_STORE_ID"] = UUID().uuidString
+    app.launch()
+
+    assertPersistedSummary(in: app, screenshot: "persisted-dashboard")
+    let tabs = app.tabBars.firstMatch
+    tabs.buttons["Chuyến xe"].tap()
+    XCTAssertTrue(
+      app.descendants(matching: .any)
+        .matching(NSPredicate(format: "label CONTAINS %@", "Điểm đón kiểm thử"))
+        .firstMatch.waitForExistence(timeout: 5))
+    tabs.buttons["Thu chi"].tap()
+    XCTAssertTrue(
+      app.descendants(matching: .any)
+        .matching(NSPredicate(format: "label CONTAINS %@", "Chi phí kiểm thử"))
+        .firstMatch.waitForExistence(timeout: 5))
+
+    app.terminate()
+    app.launch()
+    assertPersistedSummary(in: app, screenshot: "persisted-reopened-dashboard")
+  }
+
+  @MainActor
+  private func assertPersistedSummary(in app: XCUIApplication, screenshot: String) {
+    let profit = app.descendants(matching: .any).matching(identifier: "todayProfit").firstMatch
+    XCTAssertTrue(profit.waitForExistence(timeout: 10))
+    XCTAssertTrue(profit.label.contains("200.000"), profit.label)
+    XCTAssertFalse(app.buttons["enableDemo"].exists)
+    XCTAssertFalse(
+      app.descendants(matching: .any).matching(identifier: "demoBanner").firstMatch.exists)
+    attachScreenshot(named: screenshot)
+
+    app.tabBars.firstMatch.buttons["Báo cáo"].tap()
+    let period = app.descendants(matching: .any).matching(identifier: "reportPeriod").firstMatch
+    XCTAssertTrue(period.waitForExistence(timeout: 5))
+    period.tap()
+    app.buttons["Hôm nay"].tap()
+    let report = app.descendants(matching: .any).matching(identifier: "reportProfit").firstMatch
+    XCTAssertTrue(report.waitForExistence(timeout: 5))
+    XCTAssertTrue(report.label.contains("200.000"), report.label)
+    attachScreenshot(named: "\(screenshot)-report")
+    app.tabBars.firstMatch.buttons["Tổng quan"].tap()
+  }
+
+  @MainActor
+  private func attachScreenshot(named name: String) {
+    let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    attachment.name = name
+    attachment.lifetime = .keepAlways
+    add(attachment)
   }
 
   /// Taps the trailing control of a Form row, because the row's center is the label.

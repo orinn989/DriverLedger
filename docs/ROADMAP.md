@@ -21,7 +21,7 @@ Phase 2 is in progress. [Run #7](https://github.com/orinn989/DriverLedger/action
 
 ## Phase 2 sequence
 
-Status: steps 1–4 are implemented and verified on macOS CI. Step 5 repository tests and migration v1 baseline passed on macOS; a forced persistence save failure is still untested. Step 6 macOS validation and stored-report parity passed; separate Linux validation and a final persisted-data UI check remain.
+Status: steps 1–4 are implemented and verified on macOS CI. Step 5 now includes a forced read-only-store save failure with rollback and disk preservation, transaction upserts and duplicate batch rejection. Step 6 now includes a Debug-only persisted-data UI fixture checked before and after app relaunch, a Linux CI job and standalone Simulator PNG export. These additions await a fresh GitHub Actions run before Phase 2 is marked complete.
 
 1. Verify the baseline on the macOS CI workflow and resolve iOS compiler or Simulator issues surfaced there.
 2. Define the first SwiftData versioned schema for trips and standalone transactions. Choose explicit field defaults and document the model-to-domain mapping.

@@ -13,7 +13,7 @@ The scripts use a generic simulator build destination and select an available iP
 
 ## GitHub Actions
 
-Pushes to `main`, pull requests, and manual dispatch run [iOS CI](../.github/workflows/ios-ci.yml) on a hosted macOS runner. The workflow defaults to `macos-26-intel` and offers the ARM runners `macos-26` and `macos-15` for manual runs. It validates Swift, builds for iOS Simulator, runs the UI test, and uploads its XCTest result bundle. A green Xcode build step is the evidence of a real iOS build. [GitHub-hosted runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+Pushes to `main`, pull requests, and manual dispatch run [iOS CI](../.github/workflows/ios-ci.yml). A Linux job runs `scripts/validate_swift.sh` in the Swift 6.2.3 Ubuntu 24.04 container. The macOS job defaults to `macos-26-intel` and offers the ARM runners `macos-26` and `macos-15` for manual runs. It validates Swift, builds for iOS Simulator, runs the repository and UI tests, and uploads `ios-test-results` plus `ios-simulator-screenshots` containing real PNG attachments and their manifest. Screenshot export runs after tests, including failed tests, and requires at least one PNG. Download either artifact from the workflow run's summary. A green Xcode build step is the evidence of a real iOS build. [GitHub-hosted runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
 ## Simulator Browser
 

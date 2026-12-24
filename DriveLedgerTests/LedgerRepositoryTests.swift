@@ -86,6 +86,115 @@ final class LedgerRepositoryTests: XCTestCase {
     XCTAssertTrue(loaded.isEmpty)
   }
 
+  func testTransactionUpsertUpdatesAllFieldsWithoutDuplicating() async throws {
+    let original = try XCTUnwrap(try fixture().transactions.first)
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    try await repository.upsert(trips: [], transactions: [original])
+    let edited = LedgerTransaction(
+      id: original.id, title: "Khoản thu đã sửa", kind: .income,
+      amount: try VND(123_000), date: original.date.addingTimeInterval(3_600))
+    try await repository.upsert(trips: [], transactions: [edited])
+
+    let loaded = try await repository.load()
+    XCTAssertEqual(loaded.transactions, [edited])
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let persisted = try await reopened.load()
+    XCTAssertEqual(persisted.transactions, [edited])
+  }
+
+  func testDuplicateTransactionsRejectTheWholeBatchAndPreserveStoredRecords() async throws {
+    let source = try fixture()
+    let trip = try XCTUnwrap(source.trips.first)
+    let transaction = try XCTUnwrap(source.transactions.first)
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    try await repository.upsert(trips: [trip], transactions: [])
+
+    do {
+      try await repository.upsert(
+        trips: source.trips, transactions: [transaction, transaction])
+      XCTFail("Expected a duplicate transaction error")
+    } catch {
+      XCTAssertEqual(error as? LedgerPersistenceError, .duplicateInput(transaction.id))
+    }
+    let loaded = try await repository.load()
+    XCTAssertEqual(loaded, LedgerSnapshot(trips: [trip], transactions: []))
+  }
+
+  func testSaveFailureRollsBackUpdatesAndInsertsAndPreservesDiskData() async throws {
+    let source = try fixture()
+    let trip = try XCTUnwrap(source.trips.first)
+    let transaction = try XCTUnwrap(source.transactions.first)
+    let original = LedgerSnapshot(trips: [trip], transactions: [transaction])
+    do {
+      let writer = SwiftDataLedgerRepository(
+        modelContainer: try LedgerStore.makeContainer(url: storeURL))
+      try await writer.upsert(trips: original.trips, transactions: original.transactions)
+    }
+
+    let schema = Schema(versionedSchema: LedgerSchemaV1.self)
+    let configuration = ModelConfiguration(
+      schema: schema, url: storeURL, allowsSave: false, cloudKitDatabase: .none)
+    let container = try ModelContainer(
+      for: schema, migrationPlan: LedgerMigrationPlan.self, configurations: [configuration])
+    let repository = SwiftDataLedgerRepository(modelContainer: container)
+    let readable = try await repository.load()
+    XCTAssertEqual(sorted(readable).0, sorted(original).0)
+    XCTAssertEqual(sorted(readable).1, sorted(original).1)
+    let editedTrip = Trip(
+      id: trip.id, start: trip.start, destination: "Không được lưu",
+      startedAt: trip.startedAt, endedAt: trip.endedAt, platform: trip.platform,
+      status: trip.status, fare: try VND(999_000), commission: trip.commission,
+      additionalExpense: trip.additionalExpense, tip: trip.tip,
+      distanceKilometers: trip.distanceKilometers)
+    let edited = LedgerTransaction(
+      id: transaction.id, title: "Không được lưu", kind: .income,
+      amount: try VND(999_000), date: transaction.date)
+
+    do {
+      try await repository.upsert(
+        trips: [editedTrip] + source.trips.filter { $0.id != trip.id },
+        transactions: [edited] + source.transactions.filter { $0.id != transaction.id })
+      XCTFail("Expected the read-only store to reject the save")
+    } catch {
+      XCTAssertFalse(error is LedgerPersistenceError, "Must reach the actual persistence save")
+    }
+
+    let rolledBack = try await repository.load()
+    XCTAssertEqual(sorted(rolledBack).0, sorted(original).0)
+    XCTAssertEqual(sorted(rolledBack).1, sorted(original).1)
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let persisted = try await reopened.load()
+    XCTAssertEqual(sorted(persisted).0, sorted(original).0)
+    XCTAssertEqual(sorted(persisted).1, sorted(original).1)
+  }
+
+  func testInvalidTransactionCodesAndNegativeAmountsAreRejected() async throws {
+    let transaction = try XCTUnwrap(try fixture().transactions.first)
+    for invalidKind in [true, false] {
+      let container = try LedgerStore.makeContainer(inMemory: true)
+      let context = ModelContext(container)
+      let record = TransactionRecord(transaction: transaction)
+      if invalidKind {
+        record.kindCode = "unknown"
+      } else {
+        record.amountVND = -1
+      }
+      context.insert(record)
+      try context.save()
+
+      do {
+        _ = try await SwiftDataLedgerRepository(modelContainer: container).load()
+        XCTFail("Expected an invalid transaction error")
+      } catch {
+        XCTAssertEqual(error as? LedgerPersistenceError, .invalidRecord(transaction.id))
+      }
+    }
+  }
+
   func testInvalidStoredRecordSurfacesAnErrorInsteadOfBeingHidden() async throws {
     let trip = try XCTUnwrap(try fixture().trips.first)
     let container = try LedgerStore.makeContainer(url: storeURL)

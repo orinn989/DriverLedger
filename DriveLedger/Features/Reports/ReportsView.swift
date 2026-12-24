@@ -26,6 +26,7 @@ struct ReportsView: View {
             .accessibilityIdentifier("reportPeriod")
             RecordDetailRow(
               title: "Lợi nhuận vận hành", value: VND.formatted(report.summary.profit))
+              .accessibilityIdentifier("reportProfit")
           }
         }
         RevenueChart(report: report, title: "Thu chi theo ngày")
