@@ -26,3 +26,5 @@ RESULT_BUNDLE_PATH=build/test-results/DriveLedger.xcresult bash scripts/export_s
 ```
 
 The workflow exports attachments even after test failures and uploads `ios-simulator-screenshots` alongside `ios-test-results`. PNG files appear under `build/screenshots/`; `manifest.json` maps the exported filenames to tests and names such as `demo-dashboard`, `persisted-dashboard` and `persisted-reopened-dashboard-report`. Missing PNG files fail the export step. A failed build may have no result bundle or screenshot artifact.
+
+Simulator tests run serially with XCTest timeouts enabled (180 seconds per test by default, maximum 300 seconds). Simulator discovery/startup is separate from each test's execution allowance; the CI job also has a 30-minute overall limit.

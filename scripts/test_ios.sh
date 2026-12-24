@@ -36,4 +36,6 @@ mkdir -p "$(dirname "$results")"
 echo "Testing on $destination"
 xcodebuild -project DriveLedger.xcodeproj -scheme DriveLedger -configuration Debug \
     -destination "$destination" -destination-timeout 120 -derivedDataPath "${DERIVED_DATA_PATH:-DerivedData}" \
-    -resultBundlePath "$results" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test "$@"
+    -resultBundlePath "$results" -parallel-testing-enabled NO \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 180 \
+    -maximum-test-execution-time-allowance 300 CODE_SIGNING_ALLOWED=NO test "$@"
