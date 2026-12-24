@@ -1,8 +1,22 @@
 # DriverLedger work log
 
-## Completed web delivery — 2026-12-24
+## Active VPS delivery — 2026-12-25
 
-The user replaced the native iOS/Sideloadly delivery with a phone-friendly web/PWA, automated by GitHub Actions and hosted on GitHub Pages. Commits and pushes to origin/main are authorized. No VPS is needed. Never use SSH MCP. Preserve native code, iOS 17 / Swift 6, credentials and user changes.
+The user explicitly requested deployment to the existing Hardcore VPS and then authorized SSH MCP for `wcsmp-hardcore`. They chose `easyhouse.site`. Local SSH authentication failed, so the authorized MCP connection is used. Do not use the proxy/SMP hosts. Preserve Minecraft/wallet services, native iOS 17/Swift 6 and browser-local data.
+
+`db66ac4` is pushed to origin/main. [Web PWA run #2](https://github.com/orinn989/DriverLedger/actions/runs/51631209745) succeeded: 26 domain/storage tests, 22 WebKit/Chromium browser tests and six Linux atomic updater tests, build and Pages deployment. The six updater tests also passed directly on Hardcore. Windows cannot create the required test symlinks without elevated privileges; no Windows symlink-test success is claimed.
+
+Installed Caddy from Ubuntu packages, preserved `/etc/caddy/Caddyfile.before-driverledger`, opened only new web TCP 80/443 rules and configured `/srv/driverledger`. Dedicated nologin user `driverledger` runs the sandboxed `driverledger-update.service` via a two-minute timer. It polls the public HTTPS Pages deployment manifest, bounds paths/size, validates each SHA-256, preserves the previous version and switches symlinks atomically. No SSH key, GitHub token, private key or ledger data is stored in the project or updater. Current release is `cc01ad03dcb391d9200fe1a3efab3540d86b0f6fa5fab391001948ad41fe4d4d`. First install and no-change runs succeeded under the actual systemd service. Caddy and existing Minecraft JVM/wallet services stayed active.
+
+**Working VPS URL:** https://driverledger.160-191-55-253.sslip.io/DriverLedger/. Public certificate validates. Independent public-origin WebKit-phone and Chromium smoke checks returned HTTP 200, verified manifest scope, persisted a synthetic trip across reload, worked offline and reported no page errors. Evidence: ignored build/web-vps-*.png. These are browser checks, not physical-iPhone acceptance.
+
+**Remaining external DNS step:** https://easyhouse.site/DriverLedger/ is configured in Caddy, but public DNS still returns SERVFAIL/REFUSED. Direct query to the .site authoritative parent returned `colette.ns.cloudflare.com` and `sri.ns.cloudflare.com` (TTL 900). The user has correctly configured A @ -> 160.191.55.253 at Tenten; their DNS page advertises ns-a1/ns-a2/ns-a3.tenten.vn. They must also change the domain's delegated nameservers at the separate registrar management page. User was asked to do this; don't repeat the A-record instruction. Brave has that management tab open, but CUA fails with `could not capture accessibility state for browser window 917626` after switching to it; retries/reselection also failed, so no DNS changes were submitted by the agent. Once delegation resolves correctly, verify HTTPS issuance and run the public smoke on easyhouse.site; Caddy retries certificate issuance automatically. Do not claim custom-domain completion before verification.
+
+Moving from Pages or the temporary hostname to easyhouse.site requires JSON export/import because IndexedDB is per origin. VPS hosts static app files only. See docs/VPS.md. No quota heartbeat is currently active; the earlier heartbeat was deleted after Pages delivery.
+
+## Completed GitHub Pages delivery — 2026-12-24
+
+The user replaced the native iOS/Sideloadly delivery with a phone-friendly web/PWA, automated by GitHub Actions and hosted on GitHub Pages. Commits and pushes to origin/main are authorized. The initial delivery used no VPS; the current VPS authorization is recorded above. Preserve native code, iOS 17 / Swift 6, credentials and user changes.
 
 Implemented under web/: React/TypeScript, exact checked Int64 VND, Vietnam calendar intervals, IndexedDB with compare-and-swap revisions and atomic restore/recovery, explicit read-only demo, trip/transaction/category/payment/vehicle/maintenance/deadline CRUD, reports, CSV and JSON backups. Browser permissions are invoked explicitly; reminders are in-app and no closed-app scheduled notification is promised. Data stays in the browser, with no account, cloud backend or cross-device sync.
 

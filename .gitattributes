@@ -13,3 +13,6 @@
 *.html text eol=lf
 *.mjs text eol=lf
 *.webmanifest text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
+/deploy/vps/Caddyfile text eol=lf
