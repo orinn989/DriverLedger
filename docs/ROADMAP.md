@@ -13,9 +13,15 @@
 | 8 | CloudKit, local-first sync, reconciliation and portable backup |
 | 9 | Accessibility and performance QA, physical-device testing, release signing and requested store assets |
 
+## Validation checkpoint — 2026-12-24
+
+Phase 1 is complete against its roadmap scope. [iOS CI run #6](https://github.com/orinn989/DriverLedger/actions/runs/51271664160) at commit `02cc7d6` succeeded after the Simulator smoke test fix. The Swift package, shared project, native five-tab UI, demo isolation, portable tests and read-only screens are in place.
+
+Phase 2 is in progress. [Run #7](https://github.com/orinn989/DriverLedger/actions/runs/51275553588) at `96964bb` and [run #8](https://github.com/orinn989/DriverLedger/actions/runs/51278458288) at `e2a7aa3` succeeded. Run #8 passed Swift validation, the Simulator build, all seven SwiftData repository XCTest cases and the UI smoke test, including stored-data report parity. The XCTest artifact includes a real demo dashboard screenshot. Local Windows has no Xcode or Swift toolchain; the separate Linux validation has not been rerun. Full visual accessibility and physical-device QA remain in Phase 9.
+
 ## Phase 2 sequence
 
-Status: steps 1 to 4 are implemented, with step 1 verified on macOS CI. Steps 2 to 4 await Xcode CI. Step 5 tests are in `DriveLedgerTests` and await Xcode CI. Step 6 remains.
+Status: steps 1–4 are implemented and verified on macOS CI. Step 5 repository tests and migration v1 baseline passed on macOS; a forced persistence save failure is still untested. Step 6 macOS validation and stored-report parity passed; separate Linux validation and a final persisted-data UI check remain.
 
 1. Verify the baseline on the macOS CI workflow and resolve iOS compiler or Simulator issues surfaced there.
 2. Define the first SwiftData versioned schema for trips and standalone transactions. Choose explicit field defaults and document the model-to-domain mapping.

@@ -1,6 +1,6 @@
 # Working in DriveLedger
 
-- Follow the active phase in `docs/ROADMAP.md` and preserve user changes. Inspect Git status before editing. Commit or push only when requested.
+- Follow the active phase in `docs/ROADMAP.md` and preserve user changes. Inspect Git status before editing. Commit each completed, verified work item as the user has requested. Push only when explicitly requested. Use the repository GitHub Actions iOS CI for Apple-platform build and test verification; do not use SSH MCP.
 - Keep the minimum deployment target at iOS 17 and use Swift 6. Discuss any deployment target change before applying it.
 - Keep business logic in `Sources/DriveLedgerDomain` and Apple framework integrations in `DriveLedger`. Inject repository implementations at the app boundary. Use async APIs at I/O boundaries.
 - Use nonnegative Int64 VND line items and checked arithmetic. Count only completed trips and use half-open report intervals. Read `docs/FINANCIAL_RULES.md` before changing aggregation or introducing ledger postings.
