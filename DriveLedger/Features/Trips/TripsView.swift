@@ -139,11 +139,15 @@ struct TripDetailView: View {
       }
       if !demoEnabled, save != nil {
         Section("Thanh toán") {
-          NavigationLink("Phương tiện của chuyến", systemImage: "car.2") {
+          NavigationLink {
             TripVehicleAssignmentView(tripID: trip.id)
+          } label: {
+            Label("Phương tiện của chuyến", systemImage: "car.2")
           }
-          NavigationLink("Thanh toán và công nợ", systemImage: "banknote") {
+          NavigationLink {
             TripSettlementView(tripID: trip.id)
+          } label: {
+            Label("Thanh toán và công nợ", systemImage: "banknote")
           }
           .accessibilityIdentifier("tripSettlement")
         }

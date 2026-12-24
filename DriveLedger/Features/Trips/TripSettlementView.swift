@@ -1,5 +1,4 @@
 import DriveLedgerDomain
-
 import SwiftUI
 
 struct TripSettlementView: View {

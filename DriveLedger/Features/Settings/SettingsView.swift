@@ -18,9 +18,17 @@ struct SettingsView: View {
 
       Section("Sổ thu chi") {
         if !demoEnabled {
-          NavigationLink("Phương tiện", systemImage: "car.2") { VehiclesView() }
-            .accessibilityIdentifier("vehiclesLink")
-          NavigationLink("Danh mục thu chi", systemImage: "tag") { CategoryManagementView() }
+          NavigationLink {
+            VehiclesView()
+          } label: {
+            Label("Phương tiện", systemImage: "car.2")
+          }
+          .accessibilityIdentifier("vehiclesLink")
+          NavigationLink {
+            CategoryManagementView()
+          } label: {
+            Label("Danh mục thu chi", systemImage: "tag")
+          }
         }
         LabeledContent("Đơn vị tiền tệ", value: "VND")
         LabeledContent("Múi giờ báo cáo", value: "Việt Nam (UTC+7)")
