@@ -1,0 +1,16 @@
+easyhouse.site, driverledger.160-191-55-253.sslip.io {
+    root * /srv/driverledger/current
+    encode gzip
+    redir / /DriverLedger/ 302
+    redir /DriverLedger /DriverLedger/ 308
+    @app path /DriverLedger/*
+    handle @app {
+        header Cache-Control "no-cache"
+        header X-Content-Type-Options "nosniff"
+        header Referrer-Policy "no-referrer"
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}

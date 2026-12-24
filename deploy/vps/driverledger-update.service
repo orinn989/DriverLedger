@@ -1,0 +1,21 @@
+[Unit]
+Description=Update DriverLedger from the verified GitHub Pages release
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=driverledger
+Group=driverledger
+ExecStart=/usr/bin/python3 /usr/local/lib/driverledger/update.py
+UMask=0022
+TimeoutStartSec=180
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/driverledger
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
+CPUQuota=20%

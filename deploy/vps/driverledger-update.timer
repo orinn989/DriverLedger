@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for a verified DriverLedger release every two minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+RandomizedDelaySec=15
+Persistent=true
+
+[Install]
+WantedBy=timers.target
