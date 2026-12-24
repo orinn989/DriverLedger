@@ -22,7 +22,9 @@ struct VehiclesView: View {
         } label: {
           VStack(alignment: .leading, spacing: 4) {
             Text(vehicle.name).font(.headline)
-            if !vehicle.plate.isEmpty { Text(vehicle.plate).foregroundStyle(.secondary) }
+            if !vehicle.plate.isEmpty {
+              Text(vehicle.plate).foregroundStyle(LedgerStyle.secondaryText)
+            }
             if vehicle.isArchived { Text("Đã lưu trữ").font(.caption) }
           }
         }
@@ -87,7 +89,9 @@ struct VehicleDetailView: View {
               return leftDate == rightDate
                 ? left.id.uuidString < right.id.uuidString : leftDate > rightDate
             }
-            if entries.isEmpty { Text("Chưa có lần bảo dưỡng").foregroundStyle(.secondary) }
+            if entries.isEmpty {
+              Text("Chưa có lần bảo dưỡng").foregroundStyle(LedgerStyle.secondaryText)
+            }
             ForEach(entries) { entry in
               if let transaction = snapshot.transactions.first(where: { $0.id == entry.id }) {
                 VStack(alignment: .leading, spacing: 5) {
@@ -96,7 +100,7 @@ struct VehicleDetailView: View {
                     "\(entry.odometerKilometers.formatted(.number.locale(LedgerFormat.locale))) km · \(transaction.amount.formatted)"
                   )
                   Text(LedgerFormat.date(transaction.date, style: .dateTime.day().month().year()))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LedgerStyle.secondaryText)
                   if !entry.notes.isEmpty { Text(entry.notes).font(.footnote) }
                 }.accessibilityElement(children: .combine)
               }
@@ -141,7 +145,7 @@ struct VehicleDetailView: View {
                     asOf: ledger.presentation?.asOf ?? Date())
                   {
                     Text(days < 0 ? "Quá hạn \(-days) ngày" : "Còn \(days) ngày")
-                      .foregroundStyle(days < 0 ? LedgerStyle.cost : Color.secondary)
+                      .foregroundStyle(days < 0 ? LedgerStyle.cost : LedgerStyle.secondaryText)
                   }
                 }.foregroundStyle(.primary)
               }
@@ -312,7 +316,7 @@ private struct VehicleExpenseEditorView: View {
         }
         Text(
           "Khoản này được ghi một lần vào Thu chi và gắn với xe. Không nhập lại thành khoản chi khác."
-        ).font(.footnote).foregroundStyle(.secondary)
+        ).font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
       }.disabled(saving)
         .navigationTitle(isMaintenance ? "Thêm bảo dưỡng" : "Ghi chi phí xe")
         .toolbar {
@@ -417,7 +421,7 @@ struct TripVehicleAssignmentView: View {
         }
       }
       Text("Báo cáo theo xe chỉ tính chuyến và khoản thu chi đã gán cho xe đó.").font(.footnote)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LedgerStyle.secondaryText)
       Button("Lưu phương tiện") {
         Task {
           saving = true

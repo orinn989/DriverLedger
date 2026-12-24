@@ -38,7 +38,7 @@ struct LedgerExportView: View {
         Text(
           "Gồm chuyến xe, thu chi độc lập và các lần thanh toán trong kỳ. Số VND và ngày dùng định dạng Việt Nam. CSV dùng để xem báo cáo, không dùng khôi phục dữ liệu."
         )
-        .font(.footnote).foregroundStyle(.secondary)
+        .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
         Button("Chọn nơi lưu CSV", systemImage: "square.and.arrow.up") {
           Task {
             busy = true
@@ -60,7 +60,7 @@ struct LedgerExportView: View {
       }
       Section {
         Text("File chứa dữ liệu riêng tư. Chỉ lưu hoặc chia sẻ ở nơi bạn tin cậy.").font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LedgerStyle.secondaryText)
       }
     }
     .navigationTitle("Xuất báo cáo")

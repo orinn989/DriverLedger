@@ -14,9 +14,10 @@ struct SettingsView: View {
         Text(
           "Bật để khám phá DriveLedger với các chuyến xe và khoản thu chi mẫu. Có thể tắt bất cứ lúc nào."
         )
+        .foregroundStyle(LedgerStyle.secondaryText)
       }
 
-      Section("Sổ thu chi") {
+      Section {
         if !demoEnabled {
           NavigationLink {
             VehiclesView()
@@ -32,8 +33,10 @@ struct SettingsView: View {
         }
         LabeledContent("Đơn vị tiền tệ", value: "VND")
         LabeledContent("Múi giờ báo cáo", value: "Việt Nam (UTC+7)")
+      } header: {
+        Text("Sổ thu chi").foregroundStyle(LedgerStyle.secondaryText)
       }
-      Section("Dữ liệu và bảo mật") {
+      Section {
         if !demoEnabled {
           NavigationLink {
             LedgerBackupView()
@@ -56,6 +59,8 @@ struct SettingsView: View {
         } label: {
           Label("Quyền riêng tư và khóa sổ", systemImage: "lock.shield")
         }
+      } header: {
+        Text("Dữ liệu và bảo mật").foregroundStyle(LedgerStyle.secondaryText)
       }
     }
   }

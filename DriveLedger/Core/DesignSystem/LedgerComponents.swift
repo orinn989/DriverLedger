@@ -84,7 +84,7 @@ struct RecordDetailRow: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(title)
         .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LedgerStyle.secondaryText)
       Text(value)
     }
     .accessibilityElement(children: .combine)

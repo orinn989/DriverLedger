@@ -91,7 +91,7 @@ struct TransactionRow: View {
           .foregroundStyle(.primary)
         Text(LedgerFormat.date(transaction.date, style: .dateTime.day().month().hour().minute()))
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LedgerStyle.secondaryText)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       Text(income ? "+\(amount)" : amount)

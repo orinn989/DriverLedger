@@ -52,4 +52,6 @@ Phase 9 (`c147eba` plus follow-up) prepares largest-text light/dark audit captur
 
 Physical iOS 17 testing, actual native authorization/delivery, Instruments profiling, signed release and production CloudKit two-device checks remain unverified. See [RELEASE_QA.md](RELEASE_QA.md). Continue current Apple CI and inspect results/PNGs before marking local implementation complete.
 
-Apple follow-up: #16 passed Swift validation but found an SDK Sendable annotation gap for `MKLocalSearch.Response`; apply the scoped MapKit compatibility import. #17 on macos-15 passed the complete current Debug app build and is running hosted tests. Release/UI/audit results remain pending.
+Apple follow-up: #16 passed Swift validation but found an SDK Sendable annotation gap for `MKLocalSearch.Response`; apply the scoped MapKit compatibility import. #17 on macos-26 passed the complete current Debug app build and is running hosted tests. Release/UI/audit results remain pending.
+
+Run #19 at `165d6ea` supplies current Apple evidence: Debug/Release compilation, 48 domain tests, all 27 hosted tests, and all five business UI flows passed, including persisted parity after relaunch. The only failed UI case was largest-text contrast in the native unselected tab bar. A follow-up improves adaptive text/tab contrast and separates light/dark dashboard/Settings audits; QA remains open until it passes. Native opt-in/auth/cloud guards and atomic backup restore are now covered by passing hosted tests; actual hardware/CloudKit delivery is still external.

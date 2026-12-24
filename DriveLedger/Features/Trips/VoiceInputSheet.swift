@@ -125,7 +125,7 @@ struct VoiceInputSheet: View {
           Text(
             "Nhấn Bắt đầu rồi đọc địa điểm. Nhận dạng có thể dùng dịch vụ của Apple khi thiết bị không hỗ trợ xử lý tại chỗ. Kiểm tra nội dung trước khi áp dụng."
           )
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
           TextEditor(text: $voice.transcript).frame(minHeight: 140)
             .accessibilityLabel("Nội dung nhận dạng, có thể sửa")
           Button(
@@ -134,7 +134,9 @@ struct VoiceInputSheet: View {
           ) {
             if voice.recording { voice.stop() } else { Task { await voice.start() } }
           }.disabled(voice.preparing)
-          if voice.recording { Text("Đang nghe… tối đa 55 giây").foregroundStyle(.secondary) }
+          if voice.recording {
+            Text("Đang nghe… tối đa 55 giây").foregroundStyle(LedgerStyle.secondaryText)
+          }
         }
       }
       .navigationTitle("Nhập bằng giọng nói")

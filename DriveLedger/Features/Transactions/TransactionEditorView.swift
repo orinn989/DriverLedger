@@ -56,7 +56,7 @@ struct TransactionEditorView: View {
             "Chỉ ghi khoản thu chi độc lập đã phát sinh. Tiền nhận chuyến và hoa hồng được ghi tại phần Thanh toán của chuyến xe để tránh tính trùng."
           )
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LedgerStyle.secondaryText)
         }
       }
       .disabled(saving)

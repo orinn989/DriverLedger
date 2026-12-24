@@ -42,7 +42,7 @@ struct LedgerBackupView: View {
         Text(
           "Bản sao chứa toàn bộ chuyến xe, thu chi, thanh toán, danh mục, xe và các hạn cần nhớ. Có thể khôi phục trên bản DriveLedger tương thích."
         )
-        .font(.footnote).foregroundStyle(.secondary)
+        .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
         Button("Chọn nơi lưu bản sao", systemImage: "square.and.arrow.up") { exportSnapshot() }
         Button("Chọn file để khôi phục", systemImage: "square.and.arrow.down") { importing = true }
         Button("Lưu bản trước lần khôi phục gần nhất") {
@@ -91,7 +91,7 @@ struct LedgerBackupView: View {
               ? "Bản ghi cùng mã sẽ lấy nội dung từ file; bản ghi ngoài file được giữ lại. Gộp không hợp lệ sẽ bị từ chối."
               : "Toàn bộ sổ hiện tại sẽ được thay bằng dữ liệu trong file. Bản trước khi thay được giữ cục bộ để khôi phục lại."
           )
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
           Button("Khôi phục dữ liệu", role: .destructive) { confirmRestore = true }
           Button("Bỏ file đã chọn", role: .cancel) {
             self.incoming = nil
@@ -103,7 +103,7 @@ struct LedgerBackupView: View {
         Text(
           "File chứa dữ liệu riêng tư và không được mã hóa bởi chức năng xuất này. Chọn nơi lưu bạn tin cậy."
         )
-        .font(.footnote).foregroundStyle(.secondary)
+        .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
       }
       if busy { ProgressView("Đang xử lý dữ liệu") }
     }

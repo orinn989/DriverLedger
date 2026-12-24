@@ -50,7 +50,9 @@ struct TripSettlementView: View {
             let events = snapshot.payments.filter { $0.tripID == tripID }.sorted {
               $0.date > $1.date
             }
-            if events.isEmpty { Text("Chưa ghi nhận thanh toán").foregroundStyle(.secondary) }
+            if events.isEmpty {
+              Text("Chưa ghi nhận thanh toán").foregroundStyle(LedgerStyle.secondaryText)
+            }
             ForEach(events) { event in
               VStack(alignment: .leading, spacing: 4) {
                 Text(event.kind.title).font(.headline)
@@ -59,7 +61,7 @@ struct TripSettlementView: View {
                   LedgerFormat.date(
                     event.date, style: .dateTime.day().month().year().hour().minute())
                 )
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(LedgerStyle.secondaryText)
               }
               .accessibilityElement(children: .combine)
               .swipeActions {
@@ -73,7 +75,8 @@ struct TripSettlementView: View {
             Button("Ghi thanh toán", systemImage: "banknote") { adding = true }
               .accessibilityIdentifier("addTripPayment")
           } else {
-            Text("Hoàn thành chuyến xe để ghi nhận thanh toán.").foregroundStyle(.secondary)
+            Text("Hoàn thành chuyến xe để ghi nhận thanh toán.").foregroundStyle(
+              LedgerStyle.secondaryText)
           }
         }
         .onAppear { mode = reporting.mode(for: tripID) }
@@ -156,7 +159,7 @@ private struct TripPaymentEditorView: View {
         }
         DatePicker("Ngày thanh toán thực tế", selection: $date, in: trip.accountingDate...)
         Text("Có thể ghi từng phần. Không nhập lại khoản này ở Thu chi.")
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
       }
       .disabled(saving)
       .navigationTitle("Ghi thanh toán")

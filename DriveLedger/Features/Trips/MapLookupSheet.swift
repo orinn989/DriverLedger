@@ -118,7 +118,8 @@ struct MapLookupSheet: View {
             searchTask = Task { await currentLocation() }
           }.disabled(searching)
           if places.isEmpty {
-            Text("Tìm địa điểm rồi chọn địa chỉ để điền vào chuyến xe.").foregroundStyle(.secondary)
+            Text("Tìm địa điểm rồi chọn địa chỉ để điền vào chuyến xe.").foregroundStyle(
+              LedgerStyle.secondaryText)
           }
           ForEach(places) { place in
             Button {
@@ -127,14 +128,14 @@ struct MapLookupSheet: View {
             } label: {
               VStack(alignment: .leading, spacing: 4) {
                 Text(place.title).font(.headline)
-                Text(place.address).font(.subheadline).foregroundStyle(.secondary)
+                Text(place.address).font(.subheadline).foregroundStyle(LedgerStyle.secondaryText)
               }
             }
           }
           Text(
             "Tìm kiếm dùng Apple Maps và cần mạng. Quyền vị trí chỉ được hỏi khi bạn chọn vị trí hiện tại."
           )
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
         }
       }
       .navigationTitle("Chọn địa điểm")

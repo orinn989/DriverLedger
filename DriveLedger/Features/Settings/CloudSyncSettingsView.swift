@@ -20,7 +20,7 @@ struct CloudSyncSettingsView: View {
           Text(
             "Đồng bộ iCloud chưa được bật trong bản ứng dụng này. Bạn vẫn có thể sao lưu bằng file."
           )
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LedgerStyle.secondaryText)
         } else {
           if let lastSync {
             LabeledContent(
@@ -61,7 +61,7 @@ struct CloudSyncSettingsView: View {
           Text(
             "Các thay đổi độc lập được gộp. Với bản ghi sửa đồng thời, bạn cần chọn bên ưu tiên. Chọn toàn bộ một sổ sẽ thay thế nội dung của bên còn lại."
           )
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
           Picker("Cách hòa giải", selection: $resolution) {
             Text("Gộp khi không xung đột").tag(LedgerSyncResolution.merge)
             Text("Gộp, ưu tiên sửa trên máy").tag(LedgerSyncResolution.preferLocalChanges)

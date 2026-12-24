@@ -45,7 +45,7 @@ struct ReportsView: View {
               DatePicker("Từ ngày", selection: $start, displayedComponents: .date)
               DatePicker("Đến hết ngày", selection: $end, displayedComponents: .date)
               Text("Tối đa 3.660 ngày; ngày kết thúc được tính trọn ngày theo giờ Việt Nam.")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
             }
             if let bundle = selected {
               RecordDetailRow(
@@ -66,7 +66,7 @@ struct ReportsView: View {
             description: "Ngày kết thúc phải từ ngày bắt đầu trở đi, trong phạm vi 3.660 ngày.")
         }
         Text("Lợi nhuận vận hành chưa bao gồm khấu hao xe và chi phí định kỳ chưa cấu hình.")
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
       }
     }
   }
@@ -114,7 +114,7 @@ struct ReportsView: View {
         VStack(alignment: .leading, spacing: 12) {
           Text("Doanh thu chuyến theo nền tảng").font(.headline).accessibilityAddTraits(.isHeader)
           if platforms.isEmpty {
-            Text("Chưa có chuyến hoàn thành trong kỳ.").foregroundStyle(.secondary)
+            Text("Chưa có chuyến hoàn thành trong kỳ.").foregroundStyle(LedgerStyle.secondaryText)
           }
           ForEach(platforms) { platform in
             RecordDetailRow(
@@ -124,14 +124,14 @@ struct ReportsView: View {
           Text(
             "Gồm giá cước và boa của chuyến hoàn thành; khoản thu độc lập nằm trong danh mục bên dưới."
           )
-          .font(.footnote).foregroundStyle(.secondary)
+          .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
         }
       }
       LedgerCard {
         VStack(alignment: .leading, spacing: 12) {
           Text("Thu chi độc lập theo danh mục").font(.headline).accessibilityAddTraits(.isHeader)
           if categories.isEmpty {
-            Text("Chưa có khoản thu chi trong kỳ.").foregroundStyle(.secondary)
+            Text("Chưa có khoản thu chi trong kỳ.").foregroundStyle(LedgerStyle.secondaryText)
           }
           ForEach(categories) { total in
             let name =

@@ -15,7 +15,7 @@ struct DashboardView: View {
     LedgerContent(demoEnabled: demoEnabled) {
       Text(LedgerFormat.date(presentation.asOf, style: .dateTime.weekday(.wide).day().month(.wide)))
         .font(.subheadline.weight(.medium))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LedgerStyle.secondaryText)
 
       if presentation.snapshot.isEmpty {
         emptyLedger
@@ -40,7 +40,7 @@ struct DashboardView: View {
         Text(
           "Chưa có chuyến xe hoặc khoản thu chi. Mở chế độ demo để xem tổng quan và báo cáo với dữ liệu mẫu."
         )
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LedgerStyle.secondaryText)
         if !demoEnabled {
           Button(action: enableDemo) {
             Text("Xem chế độ demo")

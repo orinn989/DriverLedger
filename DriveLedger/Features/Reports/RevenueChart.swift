@@ -18,13 +18,13 @@ struct RevenueChart: View {
 
         if report.summary.grossRevenue == 0 && report.summary.totalCosts == 0 {
           Text("Chưa có phát sinh thu chi trong kỳ này.")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LedgerStyle.secondaryText)
         } else {
           chart
           legend
           if report.chartGranularity != .day {
             Text(report.chartGranularity == .week ? "Tổng hợp theo tuần" : "Tổng hợp theo tháng")
-              .font(.footnote).foregroundStyle(.secondary)
+              .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
           }
         }
       }
@@ -98,7 +98,7 @@ struct RevenueChart: View {
         .accessibilityHidden(true)
       Text(title)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LedgerStyle.secondaryText)
     }
   }
 }

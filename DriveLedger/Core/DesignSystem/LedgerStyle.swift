@@ -2,6 +2,27 @@ import SwiftUI
 import UIKit
 
 enum LedgerStyle {
+  // Opaque secondary text retains contrast on both grouped and card surfaces.
+  static let secondaryText = Color(
+    uiColor: UIColor { traits in
+      UIColor(white: traits.userInterfaceStyle == .dark ? 0.72 : 0.35, alpha: 1)
+    })
+
+  @MainActor
+  static func configureTabBarAppearance() {
+    let appearance = UITabBarAppearance()
+    appearance.configureWithDefaultBackground()
+    for item in [
+      appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance,
+      appearance.compactInlineLayoutAppearance,
+    ] {
+      item.normal.iconColor = .label
+      item.normal.titleTextAttributes = [.foregroundColor: UIColor.label]
+    }
+    UITabBar.appearance().standardAppearance = appearance
+    UITabBar.appearance().scrollEdgeAppearance = appearance
+  }
+
   private static var indigo: UIColor {
     UIColor(red: 79.0 / 255, green: 70.0 / 255, blue: 229.0 / 255, alpha: 1)
   }

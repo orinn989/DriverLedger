@@ -80,7 +80,7 @@ struct TripRow: View {
           .accessibilityLabel("Từ \(trip.start) đến \(trip.destination)")
         Text("\(trip.platform.title) · \(trip.status.title)")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LedgerStyle.secondaryText)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 

@@ -18,7 +18,7 @@ struct FinancialSummaryCard: View {
           .accessibilityHidden(true)
         Text(title)
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LedgerStyle.secondaryText)
         Text(value)
           .font(.title3.weight(.semibold))
           .monospacedDigit()
@@ -45,7 +45,7 @@ struct CashSummaryCard: View {
         Text(
           "Dòng tiền theo ngày thanh toán; công nợ tính đến cuối kỳ. Hoàn thành chuyến không đồng nghĩa với đã nhận tiền."
         )
-        .font(.footnote).foregroundStyle(.secondary)
+        .font(.footnote).foregroundStyle(LedgerStyle.secondaryText)
       }
     }
   }
