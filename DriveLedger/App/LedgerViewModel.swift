@@ -5,47 +5,50 @@ import Observation
 struct LedgerPresentation {
   let snapshot: LedgerSnapshot
   let asOf: Date
-  private let today: LedgerReport
-  private let lastSevenDays: LedgerReport
-  private let thisMonth: LedgerReport
-  private let cashToday: CashSummary
-  private let cashWeek: CashSummary
-  private let cashMonth: CashSummary
+  private let reports: [ReportPeriod: LedgerReport]
+  private let cashReports: [ReportPeriod: CashSummary]
 
   init(snapshot: LedgerSnapshot, asOf: Date) throws {
     self.snapshot = snapshot
     self.asOf = asOf
     let calendar = LedgerCalendar.vietnam
     let reporting = try LedgerReporting(snapshot: snapshot, calendar: calendar)
-    today = try reporting.report(
-      in: ReportPeriod.today.interval(containing: asOf, calendar: calendar))
-    lastSevenDays = try reporting.report(
-      in: ReportPeriod.lastSevenDays.interval(containing: asOf, calendar: calendar))
-    thisMonth = try reporting.report(
-      in: ReportPeriod.thisMonth.interval(containing: asOf, calendar: calendar))
     let cash = try LedgerSettlementReporting(snapshot: snapshot)
-    cashToday = try cash.report(
-      in: ReportPeriod.today.interval(containing: asOf, calendar: calendar))
-    cashWeek = try cash.report(
-      in: ReportPeriod.lastSevenDays.interval(containing: asOf, calendar: calendar))
-    cashMonth = try cash.report(
-      in: ReportPeriod.thisMonth.interval(containing: asOf, calendar: calendar))
+    var reports: [ReportPeriod: LedgerReport] = [:]
+    var cashReports: [ReportPeriod: CashSummary] = [:]
+    for period in ReportPeriod.allCases {
+      let interval = try period.interval(containing: asOf, calendar: calendar)
+      reports[period] = try reporting.report(in: interval)
+      cashReports[period] = try cash.report(in: interval)
+    }
+    self.reports = reports
+    self.cashReports = cashReports
   }
 
   func cash(for period: ReportPeriod) -> CashSummary {
-    switch period {
-    case .today: cashToday
-    case .lastSevenDays: cashWeek
-    case .thisMonth: cashMonth
+    guard let cash = cashReports[period] else {
+      preconditionFailure("Every report period must be prepared")
     }
+    return cash
   }
 
   func report(for period: ReportPeriod) -> LedgerReport {
-    switch period {
-    case .today: today
-    case .lastSevenDays: lastSevenDays
-    case .thisMonth: thisMonth
+    guard let report = reports[period] else {
+      preconditionFailure("Every report period must be prepared")
     }
+    return report
+  }
+
+  func report(in interval: DateInterval) throws -> LedgerReport {
+    try LedgerReporting(snapshot: snapshot).report(in: interval)
+  }
+
+  func cash(in interval: DateInterval) throws -> CashSummary {
+    try LedgerSettlementReporting(snapshot: snapshot).report(in: interval)
+  }
+
+  func previousReport(for period: ReportPeriod) throws -> LedgerReport {
+    try report(in: period.previousInterval(containing: asOf, calendar: LedgerCalendar.vietnam))
   }
 
   var trips: [Trip] { snapshot.trips.sorted { $0.startedAt > $1.startedAt } }

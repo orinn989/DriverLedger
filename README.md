@@ -6,6 +6,8 @@ DriveLedger uses Swift 6 and SwiftUI on iOS 17+. The app opens to an empty local
 
 **Thu chi** records independent income and expenses with user categories. **Thanh toán và công nợ** inside each trip records partial receipts and commission payments. Reports show operating profit separately from actual cash and outstanding balances, with Vietnamese VND/date formatting.
 
+Reports include daily, weekly, monthly, yearly and custom date ranges, previous-period profit comparison and platform/category breakdowns. Longer charts group weeks or months while retaining exact VND totals.
+
 ## Development
 
 On Linux with Swift 6 and swift-format:

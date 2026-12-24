@@ -40,8 +40,12 @@ extension ReportPeriod {
   var title: String {
     switch self {
     case .today: "Hôm nay"
+    case .yesterday: "Hôm qua"
     case .lastSevenDays: "7 ngày qua"
     case .thisMonth: "Tháng này"
+    case .thisWeek: "Tuần này"
+    case .lastMonth: "Tháng trước"
+    case .thisYear: "Năm nay"
     }
   }
 }

@@ -18,7 +18,7 @@ public struct FinancialSummary: Equatable, Sendable {
     completedTrips == 0 ? nil : profit / Int64(completedTrips)
   }
 
-  fileprivate mutating func include(_ trip: Trip) throws {
+  mutating func include(_ trip: Trip) throws {
     let revenue = try checkedSum(trip.fare.amount, trip.tip.amount)
     grossRevenue = try checkedSum(grossRevenue, revenue)
     tripRevenue = try checkedSum(tripRevenue, revenue)
@@ -34,7 +34,7 @@ public struct FinancialSummary: Equatable, Sendable {
     }
   }
 
-  fileprivate mutating func include(_ transaction: LedgerTransaction) throws {
+  mutating func include(_ transaction: LedgerTransaction) throws {
     switch transaction.kind {
     case .income:
       grossRevenue = try checkedSum(grossRevenue, transaction.amount.amount)
@@ -61,6 +61,45 @@ public struct LedgerReport: Equatable, Sendable {
 
   public let summary: FinancialSummary
   public let days: [Day]
+
+  public var chartGranularity: LedgerChartGranularity {
+    days.count <= 31 ? .day : (days.count <= 366 ? .week : .month)
+  }
+
+  public func chartBuckets(calendar: Calendar = LedgerCalendar.vietnam) throws
+    -> [LedgerChartBucket]
+  {
+    var buckets: [Date: LedgerChartBucket] = [:]
+    let component: Calendar.Component
+    switch chartGranularity {
+    case .day: component = .day
+    case .week: component = .weekOfYear
+    case .month: component = .month
+    }
+    for day in days {
+      guard let start = calendar.dateInterval(of: component, for: day.date)?.start else {
+        throw LedgerError.invalidPeriod
+      }
+      let date = max(start, days.first?.date ?? start)
+      let previous = buckets[date]
+      let (revenue, revenueOverflow) = (previous?.grossRevenue ?? 0).addingReportingOverflow(
+        day.summary.grossRevenue)
+      let (cost, costOverflow) = (previous?.totalCosts ?? 0).addingReportingOverflow(
+        day.summary.totalCosts)
+      guard !revenueOverflow, !costOverflow else { throw LedgerError.amountOverflow }
+      buckets[date] = LedgerChartBucket(date: date, grossRevenue: revenue, totalCosts: cost)
+    }
+    return buckets.values.sorted { $0.date < $1.date }
+  }
+}
+
+public enum LedgerChartGranularity: Equatable, Sendable { case day, week, month }
+
+public struct LedgerChartBucket: Identifiable, Equatable, Sendable {
+  public var id: Date { date }
+  public let date: Date
+  public let grossRevenue: Int64
+  public let totalCosts: Int64
 }
 
 /// Aggregates completed trips and standalone transactions in a half-open date interval.
