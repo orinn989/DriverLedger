@@ -1,6 +1,11 @@
 easyhouse.site, driverledger.160-191-55-253.sslip.io {
     root * /srv/driverledger/current
     encode gzip
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+        }
+    }
     redir / /DriverLedger/ 302
     redir /DriverLedger /DriverLedger/ 308
     @app path /DriverLedger/*
