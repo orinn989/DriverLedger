@@ -21,6 +21,12 @@ The user also requested resuming after usage limits reset. A local heartbeat aut
 
 ## Remaining sequence
 
+Latest discovery: run #9 completed with both UI tests passing and five PNGs exported (artifact `17744871817`, downloaded to `build/run9-screenshots/`). The repository failure test exposed a real context-cache bug: disk data stayed intact but `rollback()` did not clear all registered trip mutations after the read-only save error. Fix: use fresh, explicitly non-autosaving contexts for each operation and discard them on return/failure. Report parity also exposed different floating-point distance sums from unspecified fetch order; aggregate trips in UUID order. These fixes and a deterministic-order test are being committed for the next run.
+
+Important: the UI tests on the Intel runner took 134s and 272s, so the new XCTest timeout must be 600s default / 900s maximum, with a 45-minute job cap. Do not use the initial 180s value.
+
+Phase 4 preparation is uncommitted in the working tree: domain settlement/category/payment types and tests, expanded `LedgerSnapshot`, financial repository operations, `LedgerSchemaV2.swift`, and an updated migration plan/store factory. The v2 Xcode references, migration/integration tests and financial UI still need implementation. A staged adapter blob contains only the operation-context fix against the Phase 3 HEAD; preserve the additional working-tree finance changes when committing it. Local domain validation passed 26 tests before the deterministic-order regression was added.
+
 1. Finish Phase 2: resolve CI failures, inspect real exported PNGs, update roadmap with green evidence and commit/push.
 2. Phase 3: async trip CRUD, detail, validation, filtering/sorting, demo isolation and UI/integration tests.
 3. Phase 4: transaction CRUD, user categories, explicit commission settlement and linked cash postings, checked financial tests; introduce a new versioned schema with a real v1 migration fixture.

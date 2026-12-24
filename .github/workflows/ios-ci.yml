@@ -33,7 +33,7 @@ jobs:
   ios:
     name: Build and test on Xcode
     runs-on: ${{ inputs.runner || 'macos-26-intel' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       RESULT_BUNDLE_PATH: build/test-results/DriveLedger.xcresult
     steps:
@@ -69,5 +69,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: ios-simulator-screenshots
-          path: build/screenshots/
+          path: |
+            build/screenshots/*.png
+            build/screenshots/manifest.json
           if-no-files-found: warn

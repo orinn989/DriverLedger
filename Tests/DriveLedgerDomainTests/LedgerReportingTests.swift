@@ -5,6 +5,13 @@ import XCTest
 final class LedgerReportingTests: XCTestCase {
   private let midnight = Date(timeIntervalSince1970: 1_767_200_400)  // 2026-01-01 00:00 ICT
 
+  func testDistanceAggregationIsDeterministicForDifferentRepositoryFetchOrders() throws {
+    let trips = try [19.5, 13.4, 15.2].map { try makeTrip(distance: $0) }
+    let original = try today(trips: trips)
+    let reversed = try today(trips: Array(trips.reversed()))
+    XCTAssertEqual(original, reversed)
+  }
+
   func testAllTimeSummaryReconcilesAcrossDatesAndRejectsAggregateOverflow() throws {
     let entries = [
       try transaction(200, kind: .income, date: .distantPast),

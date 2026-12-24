@@ -67,6 +67,7 @@ public struct LedgerReport: Equatable, Sendable {
 public struct LedgerReporting: Sendable {
   private let calendar: Calendar
   private let snapshot: LedgerSnapshot
+  private let sortedTrips: [Trip]
 
   public init(snapshot: LedgerSnapshot, calendar: Calendar = LedgerCalendar.vietnam) throws {
     var tripIDs = Set<UUID>()
@@ -78,6 +79,7 @@ public struct LedgerReporting: Sendable {
       throw LedgerError.duplicateTransaction(transaction.id)
     }
     self.snapshot = snapshot
+    sortedTrips = snapshot.trips.sorted { $0.id.uuidString < $1.id.uuidString }
     self.calendar = calendar
   }
 
@@ -86,7 +88,7 @@ public struct LedgerReporting: Sendable {
     var summary = FinancialSummary()
     var daily: [Date: FinancialSummary] = [:]
 
-    for trip in snapshot.trips
+    for trip in sortedTrips
     where trip.status == .completed && includes(trip.accountingDate, in: interval) {
       try summary.include(trip)
       try daily[calendar.startOfDay(for: trip.accountingDate), default: FinancialSummary()].include(
@@ -114,7 +116,7 @@ public struct LedgerReporting: Sendable {
   /// Validates checked totals without creating an unbounded sequence of daily buckets.
   public func allTimeSummary() throws -> FinancialSummary {
     var summary = FinancialSummary()
-    for trip in snapshot.trips where trip.status == .completed {
+    for trip in sortedTrips where trip.status == .completed {
       try summary.include(trip)
     }
     for transaction in snapshot.transactions {
