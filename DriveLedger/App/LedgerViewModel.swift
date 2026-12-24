@@ -2,11 +2,21 @@ import DriveLedgerDomain
 import Foundation
 import Observation
 
-struct LedgerPresentation {
+actor LedgerPresentationBuilder {
+  static let shared = LedgerPresentationBuilder()
+  func build(snapshot: LedgerSnapshot, asOf: Date) throws -> LedgerPresentation {
+    try LedgerPresentation(snapshot: snapshot, asOf: asOf)
+  }
+}
+
+struct LedgerPresentation: Sendable {
   let snapshot: LedgerSnapshot
   let asOf: Date
   private let reports: [ReportPeriod: LedgerReport]
   private let cashReports: [ReportPeriod: CashSummary]
+  private let previousReports: [ReportPeriod: LedgerReport]
+  let trips: [Trip]
+  let transactions: [LedgerTransaction]
 
   init(snapshot: LedgerSnapshot, asOf: Date) throws {
     _ = try LedgerVehicleValidation(snapshot: snapshot)
@@ -17,13 +27,24 @@ struct LedgerPresentation {
     let cash = try LedgerSettlementReporting(snapshot: snapshot)
     var reports: [ReportPeriod: LedgerReport] = [:]
     var cashReports: [ReportPeriod: CashSummary] = [:]
+    var previousReports: [ReportPeriod: LedgerReport] = [:]
     for period in ReportPeriod.allCases {
       let interval = try period.interval(containing: asOf, calendar: calendar)
       reports[period] = try reporting.report(in: interval)
       cashReports[period] = try cash.report(in: interval)
+      previousReports[period] = try reporting.report(
+        in: period.previousInterval(containing: asOf, calendar: calendar))
     }
     self.reports = reports
     self.cashReports = cashReports
+    self.previousReports = previousReports
+    trips = snapshot.trips.sorted {
+      $0.startedAt == $1.startedAt
+        ? $0.id.uuidString < $1.id.uuidString : $0.startedAt > $1.startedAt
+    }
+    transactions = snapshot.transactions.sorted {
+      $0.date == $1.date ? $0.id.uuidString < $1.id.uuidString : $0.date > $1.date
+    }
   }
 
   func cash(for period: ReportPeriod) -> CashSummary {
@@ -49,11 +70,9 @@ struct LedgerPresentation {
   }
 
   func previousReport(for period: ReportPeriod) throws -> LedgerReport {
-    try report(in: period.previousInterval(containing: asOf, calendar: LedgerCalendar.vietnam))
+    guard let report = previousReports[period] else { throw LedgerError.invalidPeriod }
+    return report
   }
-
-  var trips: [Trip] { snapshot.trips.sorted { $0.startedAt > $1.startedAt } }
-  var transactions: [LedgerTransaction] { snapshot.transactions.sorted { $0.date > $1.date } }
 }
 enum LedgerLoadState {
   case loading
@@ -96,7 +115,10 @@ final class LedgerViewModel {
 
   private func refreshLiveData() async throws {
     let snapshot = try await environment.local.load()
-    state = .loaded(try LedgerPresentation(snapshot: snapshot, asOf: environment.now()))
+    let presentation = try await LedgerPresentationBuilder.shared.build(
+      snapshot: snapshot, asOf: environment.now())
+    guard !demoEnabled else { return }
+    state = .loaded(presentation)
     await environment.reminders?.synchronize(deadlines: snapshot.deadlines, now: environment.now())
   }
 
@@ -235,7 +257,11 @@ final class LedgerViewModel {
       let asOf = environment.now()
       let snapshot = try await environment.repository(demoEnabled: demoEnabled, asOf: asOf).load()
       try Task.checkCancellation()
-      state = .loaded(try LedgerPresentation(snapshot: snapshot, asOf: asOf))
+      let presentation = try await LedgerPresentationBuilder.shared.build(
+        snapshot: snapshot, asOf: asOf)
+      try Task.checkCancellation()
+      guard self.demoEnabled == demoEnabled else { return }
+      state = .loaded(presentation)
       if !demoEnabled {
         await environment.reminders?.synchronize(deadlines: snapshot.deadlines, now: asOf)
       }

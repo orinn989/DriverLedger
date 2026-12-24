@@ -26,6 +26,7 @@ struct LedgerExportView: View {
   @State private var exporting = false
   @State private var message: String?
   @State private var saved = false
+  @State private var busy = false
 
   var body: some View {
     Form {
@@ -39,17 +40,23 @@ struct LedgerExportView: View {
         )
         .font(.footnote).foregroundStyle(.secondary)
         Button("Chọn nơi lưu CSV", systemImage: "square.and.arrow.up") {
-          do {
-            guard let presentation = ledger.presentation else {
-              throw LedgerInputError.storeUnavailable
-            }
-            let interval = try period.interval(
-              containing: presentation.asOf, calendar: LedgerCalendar.vietnam)
-            document = LedgerCSVDocument(
-              content: try LedgerCSV.export(snapshot: presentation.snapshot, in: interval))
-            exporting = true
-          } catch { message = LedgerErrorMessage.text(for: error) }
-        }.disabled(ledger.presentation == nil)
+          Task {
+            busy = true
+            defer { busy = false }
+            do {
+              guard let presentation = ledger.presentation else {
+                throw LedgerInputError.storeUnavailable
+              }
+              let interval = try period.interval(
+                containing: presentation.asOf, calendar: LedgerCalendar.vietnam)
+              document = LedgerCSVDocument(
+                content: try await LedgerArchiveFiles.shared.csv(
+                  presentation.snapshot, interval: interval))
+              exporting = true
+            } catch { message = LedgerErrorMessage.text(for: error) }
+          }
+        }.disabled(ledger.presentation == nil || busy)
+        if busy { ProgressView("Đang chuẩn bị CSV") }
       }
       Section {
         Text("File chứa dữ liệu riêng tư. Chỉ lưu hoặc chia sẻ ở nơi bạn tin cậy.").font(.footnote)

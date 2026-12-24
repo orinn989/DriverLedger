@@ -6,7 +6,7 @@ The user authorized autonomous completion of the entire Phase 1–9 roadmap, com
 
 ## Current checkpoint — 2026-12-24, resumed at 17:54 ICT
 
-Latest pushed code: `fe474b9`; run #13 (`51570256190`, Xcode job `159386948148`) passed Linux and Simulator build, with tests still running. Phase 7 commit `af3d755` is local (speech/maps/reminders/CSV/app lock), including separate repository/UI result bundles. Phase 8 adds validated full JSON backup/recovery, atomic CAS restore and three-way reconciliation plus gated manual CloudKit sync. Local checks pass 45 portable tests; hosted tests and Apple compilation of the new integrations are pending. Don't cancel #13 before collecting its result.
+Latest pushed code: `fe474b9`; run #13 (`51570256190`, Xcode job `159386948148`) passed Linux and Simulator build, with tests still running. Phase 7 commit `af3d755` is local (speech/maps/reminders/CSV/app lock), including separate repository/UI result bundles. Phase 8 adds validated full JSON backup/recovery, atomic CAS restore and three-way reconciliation plus gated manual CloudKit sync. Phase 9 adds largest-text light/dark audit captures, a 10,000-trip scale check, background presentation/CSV preparation and Release compilation. Local checks pass 46 portable tests; hosted tests and Apple compilation of the new integrations are pending. The next push uses ARM by default, keeping the Intel #13 group running for its diagnostics.
 
 - Phase 1 baseline passed runs #6–8. Phase 2–6 implementation is pushed through `2e42c86`; documentation-only commit `7765c71` was local when this session resumed.
 - Run #9 passed both demo/persisted UI tests and exported 5 real Simulator PNGs. It exposed a failed-save context-cache leak and non-deterministic floating-point distance sums.

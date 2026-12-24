@@ -10,6 +10,8 @@ Reports include daily, weekly, monthly, yearly and custom date ranges, previous-
 
 Under **Cá nhân → Phương tiện**, manage vehicles, odometers, maintenance expenses and insurance/inspection deadlines. Assign a vehicle from trip detail to review its own financial history. Archived vehicles retain their records.
 
+Trip route entry supports explicit Vietnamese speech and map lookup. Settings offers CSV reports, full JSON backup/restore and optional device authentication. Local data works offline. iCloud is prepared but disabled until a registered container and Apple signing team are configured; see [Backup and sync](docs/BACKUP_AND_SYNC.md). Device/release checks are tracked in [Release QA](docs/RELEASE_QA.md).
+
 ## Development
 
 On Linux with Swift 6 and swift-format:

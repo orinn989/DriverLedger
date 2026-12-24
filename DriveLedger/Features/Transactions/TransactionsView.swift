@@ -12,9 +12,10 @@ struct TransactionsView: View {
   @State private var query = TransactionQuery()
 
   var body: some View {
+    let filtered = query.apply(to: transactions, assignments: assignments)
     List {
       if demoEnabled { Section { DemoBanner() } }
-      if query.apply(to: transactions, assignments: assignments).isEmpty {
+      if filtered.isEmpty {
         LedgerEmptyState(
           title: transactions.isEmpty ? "Chưa có khoản thu chi" : "Không tìm thấy thu chi",
           icon: "wallet.bifold",
@@ -22,7 +23,7 @@ struct TransactionsView: View {
             ? "Nhấn Thêm để ghi khoản thu chi độc lập." : "Thử thay đổi bộ lọc hoặc tìm kiếm."
         )
       } else {
-        ForEach(query.apply(to: transactions, assignments: assignments)) { transaction in
+        ForEach(filtered) { transaction in
           NavigationLink {
             TransactionDetailView(
               transaction: transaction, demoEnabled: demoEnabled, categories: categories,

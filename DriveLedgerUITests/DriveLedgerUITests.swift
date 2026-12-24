@@ -209,6 +209,30 @@ final class DriveLedgerUITests: XCTestCase {
   }
 
   @MainActor
+  func testLightAndDarkAppearanceAtLargestTextSize() throws {
+    for appearance in ["Light", "Dark"] {
+      let app = XCUIApplication()
+      app.launchArguments = [
+        "-DriveLedgerDemoEnabled", "NO", "-AppleInterfaceStyle", appearance,
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      ]
+      app.launchEnvironment["DRIVELEDGER_UI_TEST_STORE_ID"] = UUID().uuidString
+      app.launchEnvironment["DRIVELEDGER_UI_TEST_APPEARANCE"] = appearance.lowercased()
+      app.launchEnvironment["DRIVELEDGER_UI_TEST_LARGE_TEXT"] = "1"
+      app.launch()
+      XCTAssertTrue(app.tabBars.buttons["Cá nhân"].waitForExistence(timeout: 15))
+      let profit = app.descendants(matching: .any).matching(identifier: "todayProfit").firstMatch
+      XCTAssertTrue(profit.waitForExistence(timeout: 10))
+      attachScreenshot(named: "dashboard-\(appearance.lowercased())-accessibility-xxxl")
+      try app.performAccessibilityAudit(for: [.contrast, .sufficientElementDescription, .trait])
+      app.tabBars.buttons["Cá nhân"].tap()
+      attachScreenshot(named: "settings-\(appearance.lowercased())-accessibility-xxxl")
+      try app.performAccessibilityAudit(for: [.contrast, .sufficientElementDescription, .trait])
+      app.terminate()
+    }
+  }
+
+  @MainActor
   func testVehicleCanBeCreatedAndReopenedFromSettings() {
     let app = XCUIApplication()
     app.launchArguments = ["-DriveLedgerDemoEnabled", "NO"]

@@ -10,16 +10,17 @@ struct TripsView: View {
   @State private var query = TripQuery()
 
   var body: some View {
+    let filtered = query.apply(to: trips)
     List {
       if demoEnabled { Section { DemoBanner() } }
-      if query.apply(to: trips).isEmpty {
+      if filtered.isEmpty {
         LedgerEmptyState(
           title: trips.isEmpty ? "Chưa có chuyến xe" : "Không tìm thấy chuyến xe", icon: "car.side",
           description: trips.isEmpty
             ? "Nhấn Thêm để ghi chuyến xe đầu tiên." : "Thử thay đổi nội dung tìm kiếm hoặc bộ lọc."
         )
       } else {
-        ForEach(query.apply(to: trips)) { trip in
+        ForEach(filtered) { trip in
           NavigationLink {
             TripDetailView(trip: trip, demoEnabled: demoEnabled, save: save, delete: delete)
           } label: {

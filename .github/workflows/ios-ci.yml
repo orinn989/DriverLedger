@@ -9,14 +9,14 @@ on:
       runner:
         description: GitHub-hosted macOS image
         type: choice
-        default: macos-26-intel
+        default: macos-26
         options: [macos-26-intel, macos-26, macos-15]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-ci-${{ github.ref }}-${{ inputs.runner || 'macos-26-intel' }}
+  group: ios-ci-${{ github.ref }}-${{ inputs.runner || 'macos-26' }}
   cancel-in-progress: true
 
 jobs:
@@ -32,7 +32,7 @@ jobs:
 
   ios:
     name: Build and test on Xcode
-    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 45
     env:
       RESULT_BUNDLE_PATH: build/test-results/DriveLedger-UI.xcresult
@@ -56,6 +56,11 @@ jobs:
         env:
           RESULT_BUNDLE_PATH: build/test-results/DriveLedger-Repository.xcresult
         run: scripts/test_ios.sh -only-testing:DriveLedgerTests
+      - name: Build Release for Simulator
+        if: ${{ !cancelled() && steps.ios_build.outcome == 'success' }}
+        env:
+          IOS_CONFIGURATION: Release
+        run: scripts/build_ios.sh simulator
       - name: Run iPhone Simulator UI tests
         id: ios_tests
         if: ${{ !cancelled() && steps.ios_build.outcome == 'success' }}

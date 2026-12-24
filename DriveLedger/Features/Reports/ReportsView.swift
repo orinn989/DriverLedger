@@ -23,6 +23,7 @@ struct ReportsView: View {
   }
 
   var body: some View {
+    let selected = try? selectedReport()
     LedgerContent(demoEnabled: demoEnabled) {
       if presentation.snapshot.isEmpty {
         LedgerEmptyState(
@@ -46,7 +47,7 @@ struct ReportsView: View {
               Text("Tối đa 3.660 ngày; ngày kết thúc được tính trọn ngày theo giờ Việt Nam.")
                 .font(.footnote).foregroundStyle(.secondary)
             }
-            if let bundle = try? selectedReport() {
+            if let bundle = selected {
               RecordDetailRow(
                 title: "Lợi nhuận vận hành", value: VND.formatted(bundle.report.summary.profit)
               )
@@ -54,7 +55,7 @@ struct ReportsView: View {
             }
           }
         }
-        if let bundle = try? selectedReport() {
+        if let bundle = selected {
           RevenueChart(report: bundle.report, title: "Doanh thu và chi phí")
           FinancialSummaryGrid(summary: bundle.report.summary)
           CashSummaryCard(summary: bundle.cash)

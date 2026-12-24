@@ -1,6 +1,22 @@
 #if DEBUG
   import DriveLedgerDomain
   import Foundation
+  import SwiftUI
+
+  struct UITestPresentation: ViewModifier {
+    func body(content: Content) -> some View {
+      let values = ProcessInfo.processInfo.environment
+      if let id = values["DRIVELEDGER_UI_TEST_STORE_ID"], UUID(uuidString: id) != nil {
+        content
+          .preferredColorScheme(values["DRIVELEDGER_UI_TEST_APPEARANCE"] == "dark" ? .dark : .light)
+          .environment(
+            \.dynamicTypeSize,
+            values["DRIVELEDGER_UI_TEST_LARGE_TEXT"] == "1" ? .accessibility5 : .large)
+      } else {
+        content
+      }
+    }
+  }
 
   extension AppEnvironment {
     /// Explicit UI-test launch configuration; never seeds the production store.

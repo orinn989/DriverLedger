@@ -13,7 +13,7 @@ if (( $# > 0 )); then shift; fi
 case "$mode" in
     simulator)
         xcodebuild -project DriveLedger.xcodeproj -scheme DriveLedger \
-            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -configuration "${IOS_CONFIGURATION:-Debug}" -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "${DERIVED_DATA_PATH:-DerivedData}" CODE_SIGNING_ALLOWED=NO build "$@"
         ;;
     archive)

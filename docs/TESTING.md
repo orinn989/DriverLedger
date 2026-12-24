@@ -24,6 +24,10 @@ Phase 7 adds portable CSV quoting/formula/period tests and Vietnam reminder timi
 
 CI runs repository/migration tests before UI tests into separate result bundles, so a UI automation failure does not hide the persistence result. PNG export uses the UI bundle.
 
+Phase 8 adds full-graph JSON round-trip, malformed/unsupported/negative input rejection, deterministic independent changes, concurrent edit/delete and cross-record conflict tests. Hosted restore tests cover disk durability, repeated replacement without duplicates, stale-preview rejection and actual read-only-store rollback. CloudKit stays disabled until configured and needs external two-device verification.
+
+Phase 9 adds a 10,000-trip functional scale test, Release Simulator compilation, largest-text light/dark captures and unsuppressed contrast/description/trait audits. See [Release QA](RELEASE_QA.md) for the distinction between automated checks and physical-device acceptance. Release has no test fixture or appearance override.
+
 Phase 2 repository integration tests live in `DriveLedgerTests/LedgerRepositoryTests.swift`. The save-failure test writes a temporary disk store, opens it with `allowsSave: false`, then attempts updates and inserts in both record types. It verifies the error, rollback in the same repository and unchanged data after reopening. Duplicate-input tests verify rejection before mutation; they do not exercise rollback. Migration tests should exercise a real previous-schema fixture once there is a schema change.
 
 The persisted UI test launches Debug with a fresh UUID in `DRIVELEDGER_UI_TEST_STORE_ID` and demo disabled. `UITestEnvironment.swift` seeds only that test's temporary disk store. A fixed date and a small fixture produce 300,000 VND revenue, 52,000 VND operating expenses, 48,000 VND commission and 200,000 VND profit. The test checks today's dashboard and report profit, trip/transaction visibility and the same totals after terminating and relaunching without reseeding. Release builds exclude this fixture and launch configuration.

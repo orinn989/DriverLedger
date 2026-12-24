@@ -5,6 +5,9 @@ actor LedgerArchiveFiles {
   static let shared = LedgerArchiveFiles()
 
   func encoded(_ snapshot: LedgerSnapshot) throws -> Data { try LedgerBackup.encode(snapshot) }
+  func csv(_ snapshot: LedgerSnapshot, interval: DateInterval) throws -> String {
+    try LedgerCSV.export(snapshot: snapshot, in: interval)
+  }
 
   func read(_ url: URL) throws -> Data {
     let scoped = url.startAccessingSecurityScopedResource()
