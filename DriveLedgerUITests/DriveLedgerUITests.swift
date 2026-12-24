@@ -71,12 +71,12 @@ final class DriveLedgerUITests: XCTestCase {
     let tabs = app.tabBars.firstMatch
     tabs.buttons["Chuyến xe"].tap()
     XCTAssertTrue(
-      app.descendants(matching: .any)
+      app.buttons
         .matching(NSPredicate(format: "label CONTAINS %@", "Điểm đón kiểm thử"))
         .firstMatch.waitForExistence(timeout: 5))
     tabs.buttons["Thu chi"].tap()
     XCTAssertTrue(
-      app.descendants(matching: .any)
+      app.buttons
         .matching(NSPredicate(format: "label CONTAINS %@", "Chi phí kiểm thử"))
         .firstMatch.waitForExistence(timeout: 5))
 
@@ -96,26 +96,23 @@ final class DriveLedgerUITests: XCTestCase {
     app.buttons["addTrip"].tap()
     let start = app.textFields["tripStart"]
     XCTAssertTrue(start.waitForExistence(timeout: 5))
-    start.tap()
-    start.typeText("Chuyen tao moi")
+    enterText("Chuyen tao moi", in: start, app: app)
     let destination = app.textFields["tripDestination"]
-    destination.tap()
-    destination.typeText("Diem den moi")
+    enterText("Diem den moi", in: destination, app: app)
     app.buttons["saveTrip"].tap()
-    let created = app.descendants(matching: .any)
+    let created = app.buttons
       .matching(NSPredicate(format: "label CONTAINS %@", "Chuyen tao moi")).firstMatch
     XCTAssertTrue(created.waitForExistence(timeout: 10))
     created.tap()
     app.buttons["editTrip"].tap()
     XCTAssertTrue(app.textFields["tripDestination"].waitForExistence(timeout: 5))
-    app.textFields["tripDestination"].tap()
-    app.textFields["tripDestination"].typeText(" da sua")
+    enterText(" da sua", in: app.textFields["tripDestination"], app: app)
     app.buttons["saveTrip"].tap()
-    let updated = app.descendants(matching: .any)
+    let updated = app.staticTexts
       .matching(NSPredicate(format: "label CONTAINS %@", "Diem den moi da sua")).firstMatch
     XCTAssertTrue(updated.waitForExistence(timeout: 10))
     app.buttons["Xóa chuyến xe"].tap()
-    app.buttons["confirmDeleteTrip"].tap()
+    app.buttons.matching(identifier: "confirmDeleteTrip").firstMatch.tap()
     XCTAssertTrue(app.buttons["addTrip"].waitForExistence(timeout: 10))
     XCTAssertFalse(created.exists)
     app.terminate()
@@ -157,23 +154,21 @@ final class DriveLedgerUITests: XCTestCase {
     app.buttons["addTransaction"].tap()
     let title = app.textFields["transactionTitle"]
     XCTAssertTrue(title.waitForExistence(timeout: 5))
-    title.tap()
-    title.typeText("Khoan chi moi")
-    app.textFields["transactionAmount"].tap()
-    app.textFields["transactionAmount"].typeText("100000")
+    enterText("Khoan chi moi", in: title, app: app)
+    enterText("100000", in: app.textFields["transactionAmount"], app: app)
     app.buttons["saveTransaction"].tap()
-    let created = app.descendants(matching: .any)
+    let created = app.buttons
       .matching(NSPredicate(format: "label CONTAINS %@", "Khoan chi moi")).firstMatch
     XCTAssertTrue(created.waitForExistence(timeout: 10))
     created.tap()
     XCTAssertTrue(app.buttons["editTransaction"].waitForExistence(timeout: 5))
     app.buttons["Xóa thu chi"].tap()
-    app.buttons["confirmDeleteTransaction"].tap()
+    app.buttons.matching(identifier: "confirmDeleteTransaction").firstMatch.tap()
     XCTAssertTrue(app.buttons["addTransaction"].waitForExistence(timeout: 10))
     XCTAssertFalse(created.exists)
 
     app.tabBars.buttons["Chuyến xe"].tap()
-    app.descendants(matching: .any)
+    app.buttons
       .matching(NSPredicate(format: "label CONTAINS %@", "Điểm đón kiểm thử")).firstMatch.tap()
     let settlement = app.buttons["tripSettlement"]
     for _ in 0..<4 where !settlement.isHittable { app.swipeUp() }
@@ -244,8 +239,7 @@ final class DriveLedgerUITests: XCTestCase {
     app.buttons["addVehicle"].tap()
     let name = app.textFields["vehicleName"]
     XCTAssertTrue(name.waitForExistence(timeout: 5))
-    name.tap()
-    name.typeText("Xe test")
+    enterText("Xe test", in: name, app: app)
     app.buttons["saveVehicle"].tap()
     XCTAssertTrue(app.staticTexts["Xe test"].waitForExistence(timeout: 10))
     app.staticTexts["Xe test"].tap()
@@ -258,6 +252,15 @@ final class DriveLedgerUITests: XCTestCase {
     app.tabBars.buttons["Cá nhân"].tap()
     app.buttons["vehiclesLink"].tap()
     XCTAssertTrue(app.staticTexts["Xe test"].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
+  private func enterText(_ text: String, in field: XCUIElement, app: XCUIApplication) {
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    field.tap()
+    // A newly presented sheet can finish its transition after the field first appears.
+    if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
+    field.typeText(text)
   }
 
   /// Taps the trailing control of a Form row, because the row's center is the label.

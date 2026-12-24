@@ -6,7 +6,9 @@ The user authorized autonomous completion of the entire Phase 1–9 roadmap, com
 
 ## Current checkpoint — 2026-12-24, resumed at 17:54 ICT
 
-Latest pushed code: `c147eba`. Phase 7 (`af3d755`), Phase 8 (`5a49f34`) and initial Phase 9 QA (`c147eba`) are pushed. Run #13 (`51570256190`, Intel Xcode job `159386948148`) passed Linux/build but its combined tests failed; PNG export succeeded and artifacts are uploading. Inspect logs to distinguish repository and UI results. Run #14 (`51576170602`) passed Linux but its ARM job is still queued. The follow-up commit adds clearer restore/conflict previews, exact Int64.max and old-metadata backup coverage, and explicit/demo-safe cloud boundary tests; local validation passes 47 portable tests plus lint/parse/boundary type checks. Push this verified follow-up before starting the next Apple verification; #14 may be superseded while queued. The user has no Apple team and requested local completion with iCloud prepared but disabled. Native/device/signing verification remains pending.
+Latest pushed code: `2897d95`; Phase 7/8 and initial Phase 9 QA are pushed. Run #13 (`51570256190`, Intel job `159386948148`) passed Linux, build and all **20 SwiftData repository tests**, including v1/v2 migrations, settlement/vehicle durability and failed-save rollback. UI demo and vehicle relaunch passed. Persisted UI hung in an unrestricted descendant query; transaction deletion found duplicate nested confirmation buttons; trip typing lacked keyboard focus. The combined test step failed; the overall job was cancelled at its time limit during cleanup after uploading both artifacts. Four PNGs were downloaded to `build/run13-screenshots`; demo, persisted report and vehicle summary were visually inspected at normal text size. No largest-text/dark QA claim yet.
+
+Run #14 passed Linux and was superseded while ARM was queued; #15 (`51577416172`, ARM job `159410770172`) passed Linux and is still queued. Prepared fixes narrow row queries to buttons, select the first nested confirmation match, and wait/retry field focus after sheet transitions. The follow-up also prevents noncanonical imported text from changing after persistence round-trip (48 portable tests pass), extends job time for artifact cleanup and retains text diagnostics alongside PNGs. Commit and push after validation, then verify Apple compilation and all suites; try the existing macos-15 option if macos-26 capacity stays queued. User has no Apple team: iCloud remains disabled, with future configuration documented. Device/signing checks stay external.
 
 - Phase 1 baseline passed runs #6–8. Phase 2–6 implementation is pushed through `2e42c86`; documentation-only commit `7765c71` was local when this session resumed.
 - Run #9 passed both demo/persisted UI tests and exported 5 real Simulator PNGs. It exposed a failed-save context-cache leak and non-deterministic floating-point distance sums.
@@ -23,9 +25,9 @@ Local heartbeat `8b4d2f7b-7509-4604-a74e-117f1ef90d61` targets this chat. It was
 
 - WSL Swift 6.2.3: `/home/docong/.local/share/driverledger-swift`.
 - Ubuntu 26 compatibility libraries: `/home/docong/.local/share/driverledger-swift-compat`.
-- Ignored `build/validate_local.sh` sets PATH/LD_LIBRARY_PATH, formats and runs `scripts/validate_swift.sh`; the current 47 portable tests, lint/parse and boundary type checks pass.
+- Ignored `build/validate_local.sh` sets PATH/LD_LIBRARY_PATH, formats and runs `scripts/validate_swift.sh`; the current 48 portable tests, lint/parse and boundary type checks pass.
 - `.gitattributes` enforces LF for Swift/Bash/YAML/project/docs. Apple build and tests use the shared Xcode project and CI; maintain all new app source references.
-- Simulator tests are serial, preboot the chosen device and have 600s default / 900s maximum test allowances. UI tests now stop on the first failed assertion. The CI job cap is 45 minutes.
+- Simulator tests are serial, preboot the chosen device and have 600s default / 900s maximum test allowances. UI tests now stop on the first failed assertion. The CI job cap is 60 minutes.
 - Ignored `build/github_ci.py` uses Git credential manager in memory and strips Authorization on external redirects. Never print credentials. Use `python -X utf8` on Windows.
 - Example: `python -X utf8 build/github_ci.py /actions/runs/<id>/jobs GET - build/jobs.json`.
 - Completed logs: `/actions/jobs/<id>/logs GET - build/log.txt`.

@@ -73,6 +73,20 @@ final class LedgerBackupTests: XCTestCase {
     }
   }
 
+  func testArchiveRejectsTextThatPersistenceWouldSilentlyNormalize() throws {
+    let category = LedgerCategory(name: "Nhiên liệu", kind: .expense)
+    let data = try LedgerBackup.encode(.init(trips: [], transactions: [], categories: [category]))
+    var json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    var snapshot = try XCTUnwrap(json["snapshot"] as? [String: Any])
+    var categories = try XCTUnwrap(snapshot["categories"] as? [[String: Any]])
+    categories[0]["name"] = " Nhiên liệu "
+    snapshot["categories"] = categories
+    json["snapshot"] = snapshot
+    XCTAssertThrowsError(try LedgerBackup.decode(JSONSerialization.data(withJSONObject: json))) {
+      XCTAssertEqual($0 as? LedgerArchiveError, .invalidBackup)
+    }
+  }
+
   func testThreeWayMergeKeepsIndependentChangesAndIsDeterministic() throws {
     let original = try transaction()
     let edited = try transaction(id: original.id, amount: 200, title: "Đã sửa trên máy")

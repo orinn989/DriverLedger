@@ -57,6 +57,7 @@ public enum LedgerBackup {
       guard !trip.start.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
         !trip.destination.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
         validDate(trip.startedAt), validDate(trip.accountingDate),
+        trip.endedAt.map(validDate) ?? true,
         trip.endedAt.map({ $0 >= trip.startedAt }) ?? true,
         trip.distanceKilometers.map({ $0.isFinite && $0 >= 0 }) ?? true
       else { throw LedgerArchiveError.invalidBackup }
@@ -68,14 +69,23 @@ public enum LedgerBackup {
         throw LedgerArchiveError.invalidBackup
       }
     }
-    for category in snapshot.categories
-    where category.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      throw LedgerSettlementError.invalidCategory(category.id)
+    for category in snapshot.categories {
+      let name = category.name.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !name.isEmpty, name == category.name else {
+        throw LedgerSettlementError.invalidCategory(category.id)
+      }
     }
     for vehicle in snapshot.vehicles {
-      guard !vehicle.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      let name = vehicle.name.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !name.isEmpty, name == vehicle.name,
         vehicle.plate == vehicle.plate.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
       else { throw LedgerVehicleError.invalidVehicle(vehicle.id) }
+    }
+    for deadline in snapshot.deadlines {
+      let title = deadline.title.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !title.isEmpty, title == deadline.title, validDate(deadline.dueDate) else {
+        throw LedgerVehicleError.invalidDeadline(deadline.id)
+      }
     }
     _ = try LedgerVehicleValidation(snapshot: snapshot)
   }
