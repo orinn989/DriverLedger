@@ -8,14 +8,14 @@ GitHub Actions builds and tests the static PWA before deploying to GitHub Pages 
 
 | Web delivery item | State |
 | --- | --- |
-| Navigation, responsive Vietnamese UI, light/dark, explicit read-only demo | Implemented |
+| Navigation, responsive Vietnamese UI, light/dark, explicit read-only demo | Implemented and tested |
 | Durable local repository, rollback, stale-tab protection | Implemented and tested |
 | Trips, transactions/categories, payouts/commissions | Implemented and tested |
 | Calendar/custom reports, comparisons, chart, platform/category breakdown, CSV | Implemented and tested |
-| Vehicles, archive, maintenance, odometers and in-app deadlines | Implemented |
+| Vehicles, archive, maintenance, odometers and in-app deadlines | Implemented and tested |
 | Validated JSON preview/merge/replace and atomic recovery | Implemented and tested |
 | Offline app shell, explicit updates and home-screen metadata | Implemented and tested in browsers |
-| Browser QA, screenshot artifacts and GitHub Pages automation | Local checks passed; remote deployment pending |
+| Browser QA, screenshot artifacts and GitHub Pages automation | Complete: [green run #1](https://github.com/orinn989/DriverLedger/actions/runs/51628168400), 26 unit/storage + 22 browser tests, 10 PNGs; public URL and offline behavior verified on WebKit/Chromium |
 | Physical iPhone home-screen install and VoiceOver | Requires the user's device; not claimed as tested |
 
 Native-only speech recognition, scheduled notifications, biometric lock and CloudKit are replaced by documented browser alternatives or excluded from this local web scope. This is not a claim that native Phase 1–9 release acceptance is complete.
