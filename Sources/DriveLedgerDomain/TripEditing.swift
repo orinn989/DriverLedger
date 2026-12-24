@@ -6,6 +6,9 @@ public enum LedgerInputError: Error, Equatable, Sendable {
   case invalidDates
   case invalidDistance
   case readOnly
+  case requiredTitle
+  case invalidDate
+  case storeUnavailable
 }
 
 extension VND {
@@ -63,6 +66,8 @@ public struct TripDraft: Equatable, Sendable {
     guard !start.isEmpty, !destination.isEmpty else { throw LedgerInputError.requiredRoute }
     guard startedAt.timeIntervalSince1970.isFinite,
       endedAt.timeIntervalSince1970.isFinite,
+      startedAt >= .distantPast, startedAt <= .distantFuture,
+      endedAt >= .distantPast, endedAt <= .distantFuture,
       status != .completed || endedAt >= startedAt
     else { throw LedgerInputError.invalidDates }
     let distanceText = distance.trimmingCharacters(in: .whitespacesAndNewlines)

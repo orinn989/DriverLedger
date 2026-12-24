@@ -8,6 +8,9 @@ struct LedgerPresentation {
   private let today: LedgerReport
   private let lastSevenDays: LedgerReport
   private let thisMonth: LedgerReport
+  private let cashToday: CashSummary
+  private let cashWeek: CashSummary
+  private let cashMonth: CashSummary
 
   init(snapshot: LedgerSnapshot, asOf: Date) throws {
     self.snapshot = snapshot
@@ -20,6 +23,21 @@ struct LedgerPresentation {
       in: ReportPeriod.lastSevenDays.interval(containing: asOf, calendar: calendar))
     thisMonth = try reporting.report(
       in: ReportPeriod.thisMonth.interval(containing: asOf, calendar: calendar))
+    let cash = try LedgerSettlementReporting(snapshot: snapshot)
+    cashToday = try cash.report(
+      in: ReportPeriod.today.interval(containing: asOf, calendar: calendar))
+    cashWeek = try cash.report(
+      in: ReportPeriod.lastSevenDays.interval(containing: asOf, calendar: calendar))
+    cashMonth = try cash.report(
+      in: ReportPeriod.thisMonth.interval(containing: asOf, calendar: calendar))
+  }
+
+  func cash(for period: ReportPeriod) -> CashSummary {
+    switch period {
+    case .today: cashToday
+    case .lastSevenDays: cashWeek
+    case .thisMonth: cashMonth
+    }
   }
 
   func report(for period: ReportPeriod) -> LedgerReport {
@@ -45,21 +63,28 @@ final class LedgerViewModel {
   private(set) var state: LedgerLoadState = .loading
   private(set) var demoEnabled = false
 
+  var presentation: LedgerPresentation? {
+    if case .loaded(let presentation) = state { return presentation }
+    return nil
+  }
+
   init(environment: AppEnvironment) {
     self.environment = environment
   }
 
   func save(trip: Trip) async throws {
-    guard !demoEnabled, let repository = environment.local as? any LedgerWritingRepository else {
-      throw LedgerInputError.readOnly
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let repository = environment.local as? any LedgerWritingRepository else {
+      throw LedgerInputError.storeUnavailable
     }
     try await repository.save(trip: trip)
     try await refreshLiveData()
   }
 
   func deleteTrip(id: UUID) async throws {
-    guard !demoEnabled, let repository = environment.local as? any LedgerWritingRepository else {
-      throw LedgerInputError.readOnly
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let repository = environment.local as? any LedgerWritingRepository else {
+      throw LedgerInputError.storeUnavailable
     }
     try await repository.deleteTrip(id: id)
     try await refreshLiveData()
@@ -68,6 +93,49 @@ final class LedgerViewModel {
   private func refreshLiveData() async throws {
     let snapshot = try await environment.local.load()
     state = .loaded(try LedgerPresentation(snapshot: snapshot, asOf: environment.now()))
+  }
+
+  private func financeRepository() throws -> any LedgerFinanceRepository {
+    guard !demoEnabled else { throw LedgerInputError.readOnly }
+    guard let repository = environment.local as? any LedgerFinanceRepository else {
+      throw LedgerInputError.storeUnavailable
+    }
+    return repository
+  }
+
+  func save(transaction: LedgerTransaction, categoryID: UUID?) async throws {
+    try await financeRepository().save(transaction: transaction, categoryID: categoryID)
+    try await refreshLiveData()
+  }
+
+  func deleteTransaction(id: UUID) async throws {
+    try await financeRepository().deleteTransaction(id: id)
+    try await refreshLiveData()
+  }
+
+  func save(category: LedgerCategory) async throws {
+    try await financeRepository().save(category: category)
+    try await refreshLiveData()
+  }
+
+  func deleteCategory(id: UUID) async throws {
+    try await financeRepository().deleteCategory(id: id)
+    try await refreshLiveData()
+  }
+
+  func save(settlement: TripSettlement) async throws {
+    try await financeRepository().save(settlement: settlement)
+    try await refreshLiveData()
+  }
+
+  func save(payment: TripPayment) async throws {
+    try await financeRepository().save(payment: payment)
+    try await refreshLiveData()
+  }
+
+  func deletePayment(id: UUID) async throws {
+    try await financeRepository().deletePayment(id: id)
+    try await refreshLiveData()
   }
 
   func load(demoEnabled: Bool) async {

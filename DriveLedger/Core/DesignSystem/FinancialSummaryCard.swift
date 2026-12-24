@@ -1,3 +1,4 @@
+import DriveLedgerDomain
 import SwiftUI
 
 struct FinancialSummaryCard: View {
@@ -25,5 +26,27 @@ struct FinancialSummaryCard: View {
       }
     }
     .accessibilityElement(children: .combine)
+  }
+}
+
+struct CashSummaryCard: View {
+  let summary: CashSummary
+
+  var body: some View {
+    LedgerCard {
+      VStack(alignment: .leading, spacing: 12) {
+        Text("Dòng tiền thực tế").font(.headline).accessibilityAddTraits(.isHeader)
+        RecordDetailRow(title: "Đã thu", value: VND.formatted(summary.received))
+        RecordDetailRow(title: "Đã chi", value: VND.formatted(summary.spent))
+        RecordDetailRow(title: "Dòng tiền ròng", value: VND.formatted(summary.net))
+        RecordDetailRow(title: "Còn phải thu", value: VND.formatted(summary.receivable))
+        RecordDetailRow(
+          title: "Hoa hồng còn phải trả", value: VND.formatted(summary.unpaidCommission))
+        Text(
+          "Dòng tiền theo ngày thanh toán; công nợ tính đến cuối kỳ. Hoàn thành chuyến không đồng nghĩa với đã nhận tiền."
+        )
+        .font(.footnote).foregroundStyle(.secondary)
+      }
+    }
   }
 }

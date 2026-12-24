@@ -41,7 +41,7 @@ public struct Trip: Identifiable, Equatable, Sendable {
 
   public var accountingDate: Date { endedAt ?? startedAt }
 }
-public enum TransactionKind: String, Sendable, Codable {
+public enum TransactionKind: String, CaseIterable, Sendable, Codable {
   case income, expense
 }
 public struct LedgerTransaction: Identifiable, Equatable, Sendable {
@@ -62,15 +62,38 @@ public struct LedgerTransaction: Identifiable, Equatable, Sendable {
 public struct LedgerSnapshot: Equatable, Sendable {
   public let trips: [Trip]
   public let transactions: [LedgerTransaction]
+  public let categories: [LedgerCategory]
+  public let assignments: [TransactionCategoryAssignment]
+  public let settlements: [TripSettlement]
+  public let payments: [TripPayment]
 
-  public init(trips: [Trip], transactions: [LedgerTransaction]) {
+  public init(
+    trips: [Trip], transactions: [LedgerTransaction], categories: [LedgerCategory] = [],
+    assignments: [TransactionCategoryAssignment] = [], settlements: [TripSettlement] = [],
+    payments: [TripPayment] = []
+  ) {
     self.trips = trips
     self.transactions = transactions
+    self.categories = categories
+    self.assignments = assignments
+    self.settlements = settlements
+    self.payments = payments
   }
 
   public static let empty = Self(trips: [], transactions: [])
 
   public var isEmpty: Bool { trips.isEmpty && transactions.isEmpty }
+
+  public func replacing(
+    trips: [Trip]? = nil, transactions: [LedgerTransaction]? = nil,
+    categories: [LedgerCategory]? = nil, assignments: [TransactionCategoryAssignment]? = nil,
+    settlements: [TripSettlement]? = nil, payments: [TripPayment]? = nil
+  ) -> Self {
+    Self(
+      trips: trips ?? self.trips, transactions: transactions ?? self.transactions,
+      categories: categories ?? self.categories, assignments: assignments ?? self.assignments,
+      settlements: settlements ?? self.settlements, payments: payments ?? self.payments)
+  }
 }
 public protocol LedgerRepository: Sendable {
   func load() async throws -> LedgerSnapshot
@@ -78,4 +101,14 @@ public protocol LedgerRepository: Sendable {
 public protocol LedgerWritingRepository: LedgerRepository {
   func save(trip: Trip) async throws
   func deleteTrip(id: UUID) async throws
+}
+
+public protocol LedgerFinanceRepository: LedgerWritingRepository {
+  func save(transaction: LedgerTransaction, categoryID: UUID?) async throws
+  func deleteTransaction(id: UUID) async throws
+  func save(category: LedgerCategory) async throws
+  func deleteCategory(id: UUID) async throws
+  func save(settlement: TripSettlement) async throws
+  func save(payment: TripPayment) async throws
+  func deletePayment(id: UUID) async throws
 }

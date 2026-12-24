@@ -17,6 +17,9 @@ struct SettingsView: View {
       }
 
       Section("Sổ thu chi") {
+        if !demoEnabled {
+          NavigationLink("Danh mục thu chi", systemImage: "tag") { CategoryManagementView() }
+        }
         LabeledContent("Đơn vị tiền tệ", value: "VND")
         LabeledContent("Múi giờ báo cáo", value: "Việt Nam (UTC+7)")
       }

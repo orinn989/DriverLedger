@@ -53,7 +53,7 @@ struct TripEditorView: View {
           amountField("Giá cước", text: $draft.fare, id: "tripFare")
           amountField("Tiền boa", text: $draft.tip, id: "tripTip")
           amountField("Hoa hồng", text: $draft.commission, id: "tripCommission")
-          amountField("Chi phí phát sinh", text: $draft.additionalExpense, id: "tripExpense")
+          amountField("Chi phí đã trả", text: $draft.additionalExpense, id: "tripExpense")
         } header: {
           Text("Số tiền (VND)")
         } footer: {
@@ -138,6 +138,20 @@ enum LedgerErrorMessage {
       "Số tiền hoặc tổng số tiền vượt giới hạn cho phép."
     case LedgerInputError.readOnly:
       "Tắt chế độ demo để chỉnh sửa sổ thu chi của bạn."
+    case LedgerInputError.requiredTitle:
+      "Vui lòng nhập nội dung thu chi."
+    case LedgerInputError.invalidDate:
+      "Ngày ghi nhận không hợp lệ."
+    case LedgerInputError.storeUnavailable:
+      "Chưa thể mở sổ thu chi cục bộ. Vui lòng tải lại và thử lại."
+    case LedgerSettlementError.overpayment:
+      "Số tiền vượt quá số còn phải thu hoặc phải trả. Kiểm tra lịch sử thanh toán trước khi sửa chuyến."
+    case LedgerSettlementError.incompatibleCommissionMode:
+      "Cách trả hoa hồng không phù hợp với số tiền hoặc lịch sử thanh toán hiện có."
+    case LedgerSettlementError.invalidCategory:
+      "Danh mục cần có tên riêng và cùng loại thu hoặc chi với giao dịch."
+    case LedgerSettlementError.invalidPayment, LedgerSettlementError.incompleteTrip:
+      "Chỉ ghi thanh toán từ lúc chuyến hoàn thành trở đi."
     default:
       "Không thể lưu dữ liệu. Dữ liệu đã nhập vẫn được giữ để bạn thử lại."
     }

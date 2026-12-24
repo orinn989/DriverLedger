@@ -8,6 +8,10 @@ The user also requested resuming after usage limits reset. A local heartbeat aut
 
 ## Current checkpoint
 
+**Latest (2026-12-24):** `a08f8bf` and all preceding commits are pushed. [Run #10](https://github.com/orinn989/DriverLedger/actions/runs/51529291384) is validating Phase 2 fixes plus Phase 3 CRUD; Linux validation and Simulator build passed, tests are still running. Run #9 had both UI tests pass and five real PNGs, but failed repository rollback-cache and floating-point parity checks. Do not claim a green Phase 2/3 until #10 (or a fix run) confirms it.
+
+Phase 4 is now implemented locally: transaction CRUD/filtering, category management, dated partial trip payouts/commission events, cash/outstanding cards, fresh-context atomic repository operations, schema v2 and v1 disk-migration tests. The shared Xcode project includes all new files. Domain tests currently pass 29 cases (an additional incomplete-trip regression was just added). The finance UI test creates/deletes an independent expense and records a trip payment. Full Apple compile/test is still pending; commit this work after local checks and push after run #10 finishes, then inspect the new run. Do not discard these changes.
+
 - Phase 1 baseline verified in CI runs #6–8 as recorded in ROADMAP.md.
 - Phase 2 test/CI changes committed and pushed as `91bd349` (includes earlier local docs commit `63c7726`).
 - Run #9: https://github.com/orinn989/DriverLedger/actions/runs/51525623789

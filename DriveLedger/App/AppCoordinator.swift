@@ -26,7 +26,9 @@ struct AppCoordinator: View {
             presentation: presentation, demoEnabled: demoEnabled,
             enableDemo: { demoEnabled = true }, showReports: { tab = .reports },
             saveTrip: { try await ledger.save(trip: $0) },
-            deleteTrip: { try await ledger.deleteTrip(id: $0) }
+            deleteTrip: { try await ledger.deleteTrip(id: $0) },
+            saveTransaction: { try await ledger.save(transaction: $0, categoryID: $1) },
+            deleteTransaction: { try await ledger.deleteTransaction(id: $0) }
           )
         }
         .navigationTitle("Tổng quan")
@@ -48,7 +50,12 @@ struct AppCoordinator: View {
 
       NavigationStack {
         ledgerContent { presentation in
-          TransactionsView(transactions: presentation.transactions, demoEnabled: demoEnabled)
+          TransactionsView(
+            transactions: presentation.transactions, demoEnabled: demoEnabled,
+            categories: presentation.snapshot.categories,
+            assignments: presentation.snapshot.assignments,
+            save: { try await ledger.save(transaction: $0, categoryID: $1) },
+            delete: { try await ledger.deleteTransaction(id: $0) })
         }
         .navigationTitle("Thu chi")
       }
@@ -76,6 +83,7 @@ struct AppCoordinator: View {
     .environment(\.locale, LedgerFormat.locale)
     .environment(\.calendar, LedgerCalendar.vietnam)
     .environment(\.timeZone, LedgerCalendar.vietnam.timeZone)
+    .environment(ledger)
     .task(id: request) {
       await ledger.load(demoEnabled: request.demoEnabled)
     }

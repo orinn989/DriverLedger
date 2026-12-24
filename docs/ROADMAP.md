@@ -33,3 +33,5 @@ Status: steps 1–4 are implemented and verified on macOS CI. Step 5 now include
 ## Expanded work authorization
 
 The user requested autonomous completion of the Phase 1–9 roadmap on 2026-12-24, including commits and pushes to `origin/main`. Phase 3 trip CRUD is prepared while the Phase 2 Simulator run completes. Local WSL Swift 6.2.3 validation passes 21 domain tests, parsing and boundary type checks. Apple verification remains on GitHub Actions. Track resumable progress and external account/device blockers in [WORK_LOG.md](WORK_LOG.md).
+
+Run #9 passed the two persisted/demo UI tests and exported five PNGs. It exposed a failed-save context-cache leak and fetch-order-dependent floating-point distance totals; fixes plus Phase 3 CRUD are being verified in [run #10](https://github.com/orinn989/DriverLedger/actions/runs/51529291384). Linux validation in that run passed. Phase 4 transaction/category/settlement code and schema v2 migration coverage are prepared next; they remain unverified on Apple until a fresh run.

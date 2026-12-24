@@ -98,6 +98,8 @@ extension TransactionRecord {
 }
 
 enum LedgerMigrationPlan: SchemaMigrationPlan {
-  static var schemas: [any VersionedSchema.Type] { [LedgerSchemaV1.self] }
-  static var stages: [MigrationStage] { [] }
+  static var schemas: [any VersionedSchema.Type] { [LedgerSchemaV1.self, LedgerSchemaV2.self] }
+  static var stages: [MigrationStage] {
+    [.lightweight(fromVersion: LedgerSchemaV1.self, toVersion: LedgerSchemaV2.self)]
+  }
 }

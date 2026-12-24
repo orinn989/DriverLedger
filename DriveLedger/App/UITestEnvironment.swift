@@ -12,7 +12,7 @@
     }
   }
 
-  private actor UITestLedgerRepository: LedgerWritingRepository {
+  private actor UITestLedgerRepository: LedgerFinanceRepository {
     let storeID: UUID
     let asOf: Date
 
@@ -32,6 +32,23 @@
     func deleteTrip(id: UUID) async throws {
       try await repository().deleteTrip(id: id)
     }
+
+    func save(transaction: LedgerTransaction, categoryID: UUID?) async throws {
+      try await repository().save(transaction: transaction, categoryID: categoryID)
+    }
+
+    func deleteTransaction(id: UUID) async throws {
+      try await repository().deleteTransaction(id: id)
+    }
+    func save(category: LedgerCategory) async throws {
+      try await repository().save(category: category)
+    }
+    func deleteCategory(id: UUID) async throws { try await repository().deleteCategory(id: id) }
+    func save(settlement: TripSettlement) async throws {
+      try await repository().save(settlement: settlement)
+    }
+    func save(payment: TripPayment) async throws { try await repository().save(payment: payment) }
+    func deletePayment(id: UUID) async throws { try await repository().deletePayment(id: id) }
 
     private func repository() async throws -> SwiftDataLedgerRepository {
       let directory = FileManager.default.temporaryDirectory.appendingPathComponent(

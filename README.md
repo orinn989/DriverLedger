@@ -4,6 +4,8 @@ DriveLedger is a native Vietnamese iPhone app for taxi drivers to understand tri
 
 DriveLedger uses Swift 6 and SwiftUI on iOS 17+. The app opens to an empty local SwiftData ledger. Under **Chuyến xe**, add, edit or delete trips and search/filter the history; the dashboard and reports refresh from stored records. Choose **Xem chế độ demo** on **Tổng quan** to explore isolated sample data, and turn it off under **Cá nhân** to return to your own ledger. Demo data is read-only.
 
+**Thu chi** records independent income and expenses with user categories. **Thanh toán và công nợ** inside each trip records partial receipts and commission payments. Reports show operating profit separately from actual cash and outstanding balances, with Vietnamese VND/date formatting.
+
 ## Development
 
 On Linux with Swift 6 and swift-format:

@@ -1,6 +1,14 @@
 import DriveLedgerDomain
 import Foundation
 
+extension CommissionSettlementMode {
+  var title: String { self == .withheld ? "Khấu trừ từ tiền nhận" : "Trả hoa hồng riêng" }
+}
+
+extension TripPaymentKind {
+  var title: String { self == .payout ? "Nhận tiền chuyến" : "Trả hoa hồng" }
+}
+
 extension TripPlatform {
   var title: String {
     switch self {

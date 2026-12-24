@@ -8,6 +8,8 @@ struct DashboardView: View {
   let showReports: () -> Void
   var saveTrip: TripSaveAction? = nil
   var deleteTrip: TripDeleteAction? = nil
+  var saveTransaction: TransactionSaveAction? = nil
+  var deleteTransaction: TransactionDeleteAction? = nil
 
   var body: some View {
     LedgerContent(demoEnabled: demoEnabled) {
@@ -60,6 +62,7 @@ struct DashboardView: View {
     return Group {
       ProfitHero(profit: today.profit)
       FinancialSummaryGrid(summary: today)
+      CashSummaryCard(summary: presentation.cash(for: .today))
       RevenueChart(report: week, title: "7 ngày qua")
       LedgerCard {
         VStack(alignment: .leading, spacing: 12) {
@@ -78,7 +81,10 @@ struct DashboardView: View {
       DashboardActivity(
         trips: Array(presentation.trips.prefix(3)),
         transactions: Array(presentation.transactions.prefix(3)),
-        demoEnabled: demoEnabled, saveTrip: saveTrip, deleteTrip: deleteTrip
+        demoEnabled: demoEnabled, saveTrip: saveTrip, deleteTrip: deleteTrip,
+        categories: presentation.snapshot.categories,
+        assignments: presentation.snapshot.assignments,
+        saveTransaction: saveTransaction, deleteTransaction: deleteTransaction
       )
     }
   }

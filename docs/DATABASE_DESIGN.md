@@ -16,9 +16,15 @@ For initial CRUD and import operations, make lookup and upsert by UUID part of t
 
 ## Implemented in Phase 2
 
-`LedgerSchemaV1` (version 1.0.0) defines `TripRecord` and `TransactionRecord`. Enums persist as raw string codes, amounts as `Int64` VND, and every attribute has a default. The container uses `cloudKitDatabase: .none` and `LedgerMigrationPlan` with no stages yet. Row-to-domain mapping happens in `makeTrip()` and `makeTransaction()`. Unknown codes or negative amounts throw `LedgerPersistenceError.invalidRecord`. `SwiftDataLedgerRepository.upsert` rejects duplicate input IDs, matches existing rows by UUID, saves once and rolls back on failure. Duplicate IDs already in the store are reported by `LedgerReporting` before aggregation. There is no UI for writing records yet, so the live store starts empty.
+`LedgerSchemaV1` (version 1.0.0) freezes `TripRecord` and `TransactionRecord`. Enums persist as raw string codes, amounts as `Int64` VND, and every attribute has a default. The container remains local-only (`cloudKitDatabase: .none`). Row-to-domain mapping happens in `makeTrip()` and `makeTransaction()`. Unknown codes or negative amounts throw `LedgerPersistenceError.invalidRecord`. UUID upserts save once; fresh non-autosaving operation contexts prevent failed-save cache mutations from leaking into subsequent reads. Duplicate IDs already in the store are reported before aggregation. The live store starts empty and the labeled demo stays isolated.
 
-Integration coverage includes transaction updates, duplicate transaction batch rejection and a read-only disk configuration that forces an actual save error after mutations. Tests compare the original records both after rollback and after reopening the store. The Debug-only UI fixture uses a UUID-scoped temporary store, and the production store is never seeded by UI tests. There is no prior released schema to migrate yet; version 1 reopening is the current migration baseline.
+Integration coverage includes transaction updates, duplicate transaction batch rejection and a read-only disk configuration that forces an actual save error after mutations. Tests compare the original records both after rollback and after reopening the store. The Debug-only UI fixture uses a UUID-scoped temporary store, and the production store is never seeded by UI tests.
+
+## Phase 4 schema v2
+
+`LedgerSchemaV2` reuses the unchanged v1 trip and transaction entities and adds four tables: categories, transaction/category assignments, trip settlement terms and dated trip payment events. Each has a stable logical UUID and explicit defaults. The migration plan has a lightweight v1→v2 stage; a test creates a real v1 disk store, migrates it and checks that every ledger record survives and new tables remain usable. See [Apple's schema migration guidance](https://developer.apple.com/videos/play/wwdc2023/10195/).
+
+Assignments use the transaction UUID as identity and link only to a category of the same income/expense kind. Removing a category clears its assignments while preserving transactions. Removing a transaction clears its assignment. Removing a trip atomically removes its settlement terms and payments. Payment writes and trip/term edits validate the complete proposed ledger before mutation, including overpayment, missing references, incomplete trips and checked totals. Cash reporting indexes payments by trip so balance validation scales with records and events.
 
 ## Future iCloud configuration
 

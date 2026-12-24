@@ -137,6 +137,14 @@ struct TripDetailView: View {
         RecordDetailRow(title: "Hoa hồng", value: trip.commission.formatted)
         RecordDetailRow(title: "Chi phí phát sinh", value: trip.additionalExpense.formatted)
       }
+      if !demoEnabled, save != nil {
+        Section("Thanh toán") {
+          NavigationLink("Thanh toán và công nợ", systemImage: "banknote") {
+            TripSettlementView(tripID: trip.id)
+          }
+          .accessibilityIdentifier("tripSettlement")
+        }
+      }
     }
     .navigationTitle("Chi tiết chuyến xe")
     .navigationBarTitleDisplayMode(.inline)
@@ -175,6 +183,7 @@ struct TripDetailView: View {
           } catch { message = "Không thể xóa chuyến xe. Vui lòng thử lại." }
         }
       }
+      .accessibilityIdentifier("confirmDeleteTrip")
       Button("Hủy", role: .cancel) {}
     } message: {
       Text("Chuyến xe sẽ bị xóa khỏi sổ thu chi và báo cáo.")

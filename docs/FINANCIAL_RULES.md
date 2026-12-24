@@ -28,3 +28,13 @@ Cash flow, outstanding payments, vehicle depreciation, recurring fixed cost conf
 ## Write validation
 
 Trip edits accept whole VND with optional Vietnamese thousands separators (`150000` or `150.000`), reject fractional/negative input, and check per-trip sums. Before a user trip save, `LedgerReporting.allTimeSummary()` checks the proposed snapshot with the same completed-trip rules and checked totals, without generating an unbounded daily report. A rejected validation leaves the existing store unchanged. This does not change report booking dates or interval boundaries.
+
+## Phase 4 cash and settlement contract
+
+Profit remains accrual-based using the formulas above. Standalone transactions are genuine cash postings on their recorded dates; never enter a trip payout or its commission again as a standalone transaction. Trip inline additional expenses represent costs already paid at completion. Categories classify independent transactions without introducing additional postings.
+
+Trip settlement terms explicitly select commission withheld from payout or paid separately. Existing trips without terms default to separate commission settlement; receipt is never assumed from completion alone. Payout and separate-commission payment events have their own stable UUIDs, actual dates and originating trip UUID. Only completed trips accept payment events.
+
+Withheld mode expects fare + tip - commission as payout and disallows separate commission payments; commission may not exceed fare + tip in this mode. Separate mode expects the full fare + tip as payout and tracks commission payments separately. Partial payments are supported, overpayments are rejected, and changing a trip or its terms must preserve all existing payment constraints. Deleting a trip deletes its terms and payment events atomically.
+
+Cash received is independent income plus dated trip payout events. Cash spent is independent expenses, completed-trip inline expenses and dated separate-commission payments. Withheld commission reduces the payout expectation and is not counted again as cash spent. Outstanding receivables and unpaid separate commissions are computed for completed trips and payment events before the selected report's end boundary. All totals use checked Int64 arithmetic and half-open periods. These reports exclude depreciation and recurring fixed costs until explicitly configured in a later phase.

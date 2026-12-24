@@ -7,6 +7,10 @@ struct DashboardActivity: View {
   let demoEnabled: Bool
   var saveTrip: TripSaveAction? = nil
   var deleteTrip: TripDeleteAction? = nil
+  var categories: [LedgerCategory] = []
+  var assignments: [TransactionCategoryAssignment] = []
+  var saveTransaction: TransactionSaveAction? = nil
+  var deleteTransaction: TransactionDeleteAction? = nil
 
   var body: some View {
     if !trips.isEmpty {
@@ -36,7 +40,10 @@ struct DashboardActivity: View {
           ForEach(transactions) { transaction in
             Divider()
             NavigationLink {
-              TransactionDetailView(transaction: transaction, demoEnabled: demoEnabled)
+              TransactionDetailView(
+                transaction: transaction, demoEnabled: demoEnabled, categories: categories,
+                categoryID: assignments.first { $0.transactionID == transaction.id }?.categoryID,
+                save: saveTransaction, delete: deleteTransaction)
             } label: {
               TransactionRow(transaction: transaction)
                 .frame(maxWidth: .infinity, alignment: .leading)

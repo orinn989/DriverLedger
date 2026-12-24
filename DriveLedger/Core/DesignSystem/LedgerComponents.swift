@@ -1,5 +1,20 @@
 import SwiftUI
 
+extension View {
+  func ledgerError(_ message: Binding<String?>, title: String = "Không thể hoàn tất") -> some View {
+    alert(
+      title,
+      isPresented: Binding(
+        get: { message.wrappedValue != nil },
+        set: { if !$0 { message.wrappedValue = nil } })
+    ) {
+      Button("Đóng", role: .cancel) {}
+    } message: {
+      Text(message.wrappedValue ?? "")
+    }
+  }
+}
+
 struct DemoBanner: View {
   var body: some View {
     Label("Chế độ demo · Dữ liệu mẫu", systemImage: "flask.fill")

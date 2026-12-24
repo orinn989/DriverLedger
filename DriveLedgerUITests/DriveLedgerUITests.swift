@@ -41,6 +41,7 @@ final class DriveLedgerUITests: XCTestCase {
 
     tabs.buttons["Thu chi"].tap()
     XCTAssertTrue(demoBanner.waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["addTransaction"].exists)
 
     tabs.buttons["Báo cáo"].tap()
     XCTAssertTrue(demoBanner.waitForExistence(timeout: 5))
@@ -110,7 +111,7 @@ final class DriveLedgerUITests: XCTestCase {
       .matching(NSPredicate(format: "label CONTAINS %@", "Diem den moi da sua")).firstMatch
     XCTAssertTrue(updated.waitForExistence(timeout: 10))
     app.buttons["Xóa chuyến xe"].tap()
-    app.sheets.buttons["Xóa chuyến xe"].tap()
+    app.buttons["confirmDeleteTrip"].tap()
     XCTAssertTrue(app.buttons["addTrip"].waitForExistence(timeout: 10))
     XCTAssertFalse(created.exists)
     app.terminate()
@@ -139,6 +140,60 @@ final class DriveLedgerUITests: XCTestCase {
     XCTAssertTrue(report.label.contains("200.000"), report.label)
     attachScreenshot(named: "\(screenshot)-report")
     app.tabBars.firstMatch.buttons["Tổng quan"].tap()
+  }
+
+  @MainActor
+  func testTransactionAndTripPaymentUseThePersistedLedger() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-DriveLedgerDemoEnabled", "NO"]
+    app.launchEnvironment["DRIVELEDGER_UI_TEST_STORE_ID"] = UUID().uuidString
+    app.launch()
+    XCTAssertTrue(app.tabBars.buttons["Thu chi"].waitForExistence(timeout: 10))
+    app.tabBars.buttons["Thu chi"].tap()
+    app.buttons["addTransaction"].tap()
+    let title = app.textFields["transactionTitle"]
+    XCTAssertTrue(title.waitForExistence(timeout: 5))
+    title.tap()
+    title.typeText("Khoan chi moi")
+    app.textFields["transactionAmount"].tap()
+    app.textFields["transactionAmount"].typeText("100000")
+    app.buttons["saveTransaction"].tap()
+    let created = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label CONTAINS %@", "Khoan chi moi")).firstMatch
+    XCTAssertTrue(created.waitForExistence(timeout: 10))
+    created.tap()
+    XCTAssertTrue(app.buttons["editTransaction"].waitForExistence(timeout: 5))
+    app.buttons["Xóa thu chi"].tap()
+    app.buttons["confirmDeleteTransaction"].tap()
+    XCTAssertTrue(app.buttons["addTransaction"].waitForExistence(timeout: 10))
+    XCTAssertFalse(created.exists)
+
+    app.tabBars.buttons["Chuyến xe"].tap()
+    app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label CONTAINS %@", "Điểm đón kiểm thử")).firstMatch.tap()
+    let settlement = app.buttons["tripSettlement"]
+    for _ in 0..<4 where !settlement.isHittable { app.swipeUp() }
+    XCTAssertTrue(settlement.exists)
+    settlement.tap()
+    let addPayment = app.buttons["addTripPayment"]
+    XCTAssertTrue(addPayment.waitForExistence(timeout: 5))
+    if !addPayment.isHittable { app.swipeUp() }
+    addPayment.tap()
+    XCTAssertTrue(app.buttons["saveTripPayment"].waitForExistence(timeout: 5))
+    app.buttons["saveTripPayment"].tap()
+    let receivable = app.descendants(matching: .any).matching(identifier: "tripReceivable")
+      .firstMatch
+    XCTAssertTrue(receivable.waitForExistence(timeout: 10))
+    let settled = NSPredicate(format: "NOT (label CONTAINS %@)", "250.000")
+    XCTAssertEqual(
+      XCTWaiter().wait(
+        for: [XCTNSPredicateExpectation(predicate: settled, object: receivable)], timeout: 10),
+      .completed)
+    attachScreenshot(named: "settled-trip")
+    app.terminate()
+    app.launch()
+    app.tabBars.buttons["Thu chi"].tap()
+    XCTAssertFalse(created.exists)
   }
 
   @MainActor

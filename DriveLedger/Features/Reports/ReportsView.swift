@@ -32,6 +32,9 @@ struct ReportsView: View {
         }
         RevenueChart(report: report, title: "Thu chi theo ngày")
         FinancialSummaryGrid(summary: report.summary)
+        CashSummaryCard(summary: presentation.cash(for: period))
+        Text("Lợi nhuận vận hành chưa bao gồm khấu hao xe và chi phí định kỳ chưa cấu hình.")
+          .font(.footnote).foregroundStyle(.secondary)
       }
     }
   }

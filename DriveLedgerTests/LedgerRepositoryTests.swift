@@ -36,6 +36,113 @@ final class LedgerRepositoryTests: XCTestCase {
     XCTAssertTrue(snapshot.isEmpty)
   }
 
+  func testVersionOneDiskStoreMigratesWithoutLosingLedgerRecords() async throws {
+    let source = try fixture()
+    do {
+      let schema = Schema(versionedSchema: LedgerSchemaV1.self)
+      let configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
+      let container = try ModelContainer(for: schema, configurations: [configuration])
+      let context = ModelContext(container)
+      context.autosaveEnabled = false
+      for trip in source.trips { context.insert(TripRecord(trip: trip)) }
+      for transaction in source.transactions {
+        context.insert(TransactionRecord(transaction: transaction))
+      }
+      try context.save()
+    }
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let migrated = try await repository.load()
+    XCTAssertEqual(sorted(migrated).0, sorted(source).0)
+    XCTAssertEqual(sorted(migrated).1, sorted(source).1)
+    XCTAssertTrue(migrated.categories.isEmpty)
+    XCTAssertTrue(migrated.payments.isEmpty)
+    let category = LedgerCategory(name: "Nhiên liệu", kind: .expense)
+    try await repository.save(category: category)
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let stored = try await reopened.load()
+    XCTAssertEqual(stored.categories, [category])
+  }
+
+  func testCategoriesAndTransactionsRoundTripAndDeletingACategoryPreservesPostings() async throws {
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let category = LedgerCategory(name: "Nhiên liệu", kind: .expense)
+    let transaction = LedgerTransaction(
+      id: UUID(), title: "Đổ xăng", kind: .expense, amount: try VND(100_000), date: Date())
+    try await repository.save(category: category)
+    try await repository.save(transaction: transaction, categoryID: category.id)
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let stored = try await reopened.load()
+    XCTAssertEqual(stored.categories, [category])
+    XCTAssertEqual(stored.transactions, [transaction])
+    XCTAssertEqual(stored.assignments.first?.categoryID, category.id)
+    try await reopened.deleteCategory(id: category.id)
+    let uncategorized = try await reopened.load()
+    XCTAssertTrue(uncategorized.categories.isEmpty)
+    XCTAssertTrue(uncategorized.assignments.isEmpty)
+    XCTAssertEqual(uncategorized.transactions, [transaction])
+    try await reopened.deleteTransaction(id: transaction.id)
+    let empty = try await reopened.load()
+    XCTAssertTrue(empty.isEmpty)
+  }
+
+  func testSettlementPaymentsRejectOverpaymentAndCascadeWithTripDeletion() async throws {
+    let trip = try XCTUnwrap(try fixture().trips.first)
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    try await repository.save(trip: trip)
+    try await repository.save(settlement: .init(tripID: trip.id, mode: .withheld))
+    let expected = trip.fare.amount + trip.tip.amount - trip.commission.amount
+    let payment = TripPayment(
+      tripID: trip.id, kind: .payout, amount: try VND(expected), date: trip.accountingDate)
+    try await repository.save(payment: payment)
+    do {
+      try await repository.save(
+        payment: .init(
+          tripID: trip.id, kind: .payout, amount: try VND(1), date: trip.accountingDate))
+      XCTFail("Expected overpayment rejection")
+    } catch {
+      XCTAssertEqual(error as? LedgerSettlementError, .overpayment(trip.id))
+    }
+    let reopened = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    let stored = try await reopened.load()
+    XCTAssertEqual(stored.payments, [payment])
+    XCTAssertEqual(
+      try LedgerSettlementReporting(snapshot: stored).balance(for: trip.id).receivable, 0)
+    try await reopened.deleteTrip(id: trip.id)
+    let deleted = try await reopened.load()
+    XCTAssertTrue(deleted.trips.isEmpty)
+    XCTAssertTrue(deleted.payments.isEmpty)
+    XCTAssertTrue(deleted.settlements.isEmpty)
+  }
+
+  func testChangingPaidTripAmountOrModeCannotInvalidatePayments() async throws {
+    let trip = try XCTUnwrap(try fixture().trips.first)
+    let repository = SwiftDataLedgerRepository(
+      modelContainer: try LedgerStore.makeContainer(url: storeURL))
+    try await repository.save(trip: trip)
+    try await repository.save(
+      payment: .init(
+        tripID: trip.id, kind: .payout, amount: trip.fare, date: trip.accountingDate))
+    var draft = TripDraft(trip: trip)
+    draft.fare = "1"
+    do {
+      try await repository.save(trip: draft.makeTrip())
+      XCTFail("Expected a paid-trip edit to be rejected")
+    } catch { XCTAssertEqual(error as? LedgerSettlementError, .overpayment(trip.id)) }
+    do {
+      try await repository.save(settlement: .init(tripID: trip.id, mode: .withheld))
+      XCTFail("Expected an incompatible payout mode to be rejected")
+    } catch { XCTAssertEqual(error as? LedgerSettlementError, .overpayment(trip.id)) }
+    let unchanged = try await repository.load()
+    XCTAssertEqual(unchanged.trips, [trip])
+    XCTAssertTrue(unchanged.settlements.isEmpty)
+  }
+
   func testTripCreateUpdateDeleteIsDurableAndDeletionIsIdempotent() async throws {
     let source = try fixture()
     let trip = try XCTUnwrap(source.trips.first)
@@ -177,7 +284,7 @@ final class LedgerRepositoryTests: XCTestCase {
       try await writer.upsert(trips: original.trips, transactions: original.transactions)
     }
 
-    let schema = Schema(versionedSchema: LedgerSchemaV1.self)
+    let schema = Schema(versionedSchema: LedgerSchemaV2.self)
     let configuration = ModelConfiguration(
       schema: schema, url: storeURL, allowsSave: false, cloudKitDatabase: .none)
     let container = try ModelContainer(
@@ -277,7 +384,7 @@ final class LedgerRepositoryTests: XCTestCase {
     } catch {
       XCTAssertTrue(error is LedgerStoreError)
     }
-    XCTAssertEqual(LedgerMigrationPlan.schemas.count, 1)
+    XCTAssertEqual(LedgerMigrationPlan.schemas.count, 2)
     XCTAssertEqual(LedgerSchemaV1.versionIdentifier, Schema.Version(1, 0, 0))
   }
 }
