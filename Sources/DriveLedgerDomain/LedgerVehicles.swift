@@ -1,7 +1,5 @@
 import Foundation
 
-/// The amount and date belong to the genuine expense transaction with this same UUID.
-
 public struct LedgerVehicle: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let name: String
@@ -40,6 +38,7 @@ public struct TransactionVehicleAssignment: Identifiable, Equatable, Sendable, C
     self.vehicleID = vehicleID
   }
 }
+/// The amount and date belong to the genuine expense transaction with this same UUID.
 public struct MaintenanceEntry: Identifiable, Equatable, Sendable, Codable {
   public let id: UUID
   public let vehicleID: UUID

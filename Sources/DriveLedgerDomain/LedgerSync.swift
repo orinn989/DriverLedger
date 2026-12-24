@@ -6,6 +6,8 @@ public enum LedgerSyncResolution: String, Sendable {
 
 public struct LedgerSyncPreview: Identifiable, Sendable {
   public let id: UUID
+  public let local: LedgerSnapshot
+  public let remote: LedgerSnapshot
   public let localTrips: Int
   public let remoteTrips: Int
   public let localTransactions: Int
@@ -17,6 +19,8 @@ public struct LedgerSyncPreview: Identifiable, Sendable {
     id: UUID, local: LedgerSnapshot, remote: LedgerSnapshot, reconciliation: LedgerReconciliation
   ) {
     self.id = id
+    self.local = local
+    self.remote = remote
     localTrips = local.trips.count
     remoteTrips = remote.trips.count
     localTransactions = local.transactions.count

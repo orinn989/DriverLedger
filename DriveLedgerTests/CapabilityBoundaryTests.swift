@@ -21,7 +21,58 @@ private actor ReminderRecorder: DeadlineReminderScheduling {
   func synchronize(deadlines: [VehicleDeadline], now: Date) { synchronizationCount += 1 }
 }
 
+private actor CloudRecorder: LedgerCloudSynchronizing {
+  private(set) var prepares = 0
+  private(set) var applies = 0
+  func prepare() throws -> LedgerSyncPreview {
+    prepares += 1
+    return try LedgerSyncPreview(
+      id: UUID(), local: .empty, remote: .empty,
+      reconciliation: LedgerReconciler.reconcile(base: .empty, local: .empty, remote: .empty))
+  }
+  func apply(previewID: UUID, resolution: LedgerSyncResolution) -> Date {
+    applies += 1
+    return Date()
+  }
+  func lastSuccessfulSync() -> Date? { nil }
+}
+
 final class CapabilityBoundaryTests: XCTestCase {
+  @MainActor
+  func testCloudIsExplicitAndDemoCannotInvokeIt() async throws {
+    let repository = CapabilitySnapshotRepository(snapshot: .empty)
+    let cloud = CloudRecorder()
+    let model = LedgerViewModel(
+      environment: .init(
+        local: repository, demo: { _ in repository },
+        now: { Date() }, cloud: cloud))
+    await model.load(demoEnabled: false)
+    let before = await cloud.prepares
+    XCTAssertEqual(before, 0)
+    let preview = try await model.prepareCloudSync()
+    _ = try await model.applyCloudSync(previewID: preview.id, resolution: .merge)
+    await model.load(demoEnabled: true)
+    do {
+      _ = try await model.prepareCloudSync()
+      XCTFail("Demo cannot invoke cloud")
+    } catch { XCTAssertEqual(error as? LedgerInputError, .readOnly) }
+    do {
+      _ = try await model.applyCloudSync(previewID: preview.id, resolution: .keepLocalLedger)
+      XCTFail("Demo cannot upload")
+    } catch { XCTAssertEqual(error as? LedgerInputError, .readOnly) }
+    let prepares = await cloud.prepares
+    let applies = await cloud.applies
+    XCTAssertEqual(prepares, 1)
+    XCTAssertEqual(applies, 1)
+    let localOnly = LedgerViewModel(
+      environment: .init(local: repository, demo: { _ in repository }, now: { Date() }))
+    XCTAssertFalse(localOnly.cloudConfigured)
+    do {
+      _ = try await localOnly.prepareCloudSync()
+      XCTFail("No configured cloud")
+    } catch { XCTAssertEqual(error as? LedgerArchiveError, .cloudNotConfigured) }
+  }
+
   @MainActor
   func testAppLockRequiresAuthenticationToEnableUnlockAndDisable() async throws {
     let suite = "DriveLedgerPrivacyTests-\(UUID().uuidString)"

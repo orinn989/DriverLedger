@@ -58,6 +58,21 @@ final class LedgerBackupTests: XCTestCase {
     }
   }
 
+  func testMaximumInt64MoneyAndOlderOptionalMetadataRemainReadable() throws {
+    let original = LedgerSnapshot(trips: [], transactions: [try transaction(amount: Int64.max)])
+    let data = try LedgerBackup.encode(original)
+    XCTAssertEqual(try LedgerBackup.decode(data).transactions.first?.amount.amount, Int64.max)
+    let empty = try LedgerBackup.encode(.empty)
+    var json = try XCTUnwrap(JSONSerialization.jsonObject(with: empty) as? [String: Any])
+    json.removeValue(forKey: "schemaVersion")
+    json["snapshot"] = ["trips": [], "transactions": []]
+    XCTAssertEqual(try LedgerBackup.decode(JSONSerialization.data(withJSONObject: json)), .empty)
+    json["schemaVersion"] = 99
+    XCTAssertThrowsError(try LedgerBackup.decode(JSONSerialization.data(withJSONObject: json))) {
+      XCTAssertEqual($0 as? LedgerArchiveError, .unsupportedVersion)
+    }
+  }
+
   func testThreeWayMergeKeepsIndependentChangesAndIsDeterministic() throws {
     let original = try transaction()
     let edited = try transaction(id: original.id, amount: 200, title: "Đã sửa trên máy")

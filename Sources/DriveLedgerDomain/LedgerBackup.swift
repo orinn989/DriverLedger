@@ -16,7 +16,7 @@ public enum LedgerBackup {
   }
   private struct Envelope: Codable {
     let formatVersion: Int
-    let schemaVersion: Int
+    let schemaVersion: Int?
     let createdAt: Date
     let snapshot: LedgerSnapshot
   }

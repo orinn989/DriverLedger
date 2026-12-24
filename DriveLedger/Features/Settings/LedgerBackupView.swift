@@ -57,8 +57,14 @@ struct LedgerBackupView: View {
           }
         }
       }
-      if let incoming, expected != nil {
+      if let incoming, let expected {
         Section("Kiểm tra trước khi khôi phục") {
+          LabeledContent(
+            "Chuyến xe hiện tại",
+            value: expected.trips.count.formatted(.number.locale(LedgerFormat.locale)))
+          LabeledContent(
+            "Thu chi hiện tại",
+            value: expected.transactions.count.formatted(.number.locale(LedgerFormat.locale)))
           LabeledContent(
             "Chuyến xe trong file",
             value: incoming.trips.count.formatted(.number.locale(LedgerFormat.locale)))
@@ -68,6 +74,15 @@ struct LedgerBackupView: View {
           LabeledContent(
             "Thanh toán trong file",
             value: incoming.payments.count.formatted(.number.locale(LedgerFormat.locale)))
+          LabeledContent(
+            "Phương tiện trong file",
+            value: incoming.vehicles.count.formatted(.number.locale(LedgerFormat.locale)))
+          LabeledContent(
+            "Danh mục trong file",
+            value: incoming.categories.count.formatted(.number.locale(LedgerFormat.locale)))
+          LabeledContent(
+            "Hạn xe trong file",
+            value: incoming.deadlines.count.formatted(.number.locale(LedgerFormat.locale)))
           Picker("Cách khôi phục", selection: $mode) {
             ForEach(BackupRestoreMode.allCases, id: \.self) { Text($0.title).tag($0) }
           }
@@ -80,13 +95,13 @@ struct LedgerBackupView: View {
           Button("Khôi phục dữ liệu", role: .destructive) { confirmRestore = true }
           Button("Bỏ file đã chọn", role: .cancel) {
             self.incoming = nil
-            expected = nil
+            self.expected = nil
           }
         }
       }
       Section {
         Text(
-          "File chứa dữ liệu riêng tư và không được mã hóa bởi chức năng xuất này. Chọn nơi lưu bạn tin cậy. Không gửi kèm khóa ký hoặc mật khẩu."
+          "File chứa dữ liệu riêng tư và không được mã hóa bởi chức năng xuất này. Chọn nơi lưu bạn tin cậy."
         )
         .font(.footnote).foregroundStyle(.secondary)
       }

@@ -6,14 +6,14 @@ The user authorized autonomous completion of the entire Phase 1–9 roadmap, com
 
 ## Current checkpoint — 2026-12-24, resumed at 17:54 ICT
 
-Latest pushed code: `fe474b9`; run #13 (`51570256190`, Xcode job `159386948148`) passed Linux and Simulator build, with tests still running. Phase 7 commit `af3d755` is local (speech/maps/reminders/CSV/app lock), including separate repository/UI result bundles. Phase 8 adds validated full JSON backup/recovery, atomic CAS restore and three-way reconciliation plus gated manual CloudKit sync. Phase 9 adds largest-text light/dark audit captures, a 10,000-trip scale check, background presentation/CSV preparation and Release compilation. Local checks pass 46 portable tests; hosted tests and Apple compilation of the new integrations are pending. The next push uses ARM by default, keeping the Intel #13 group running for its diagnostics.
+Latest pushed code: `c147eba`. Phase 7 (`af3d755`), Phase 8 (`5a49f34`) and initial Phase 9 QA (`c147eba`) are pushed. Run #13 (`51570256190`, Intel Xcode job `159386948148`) passed Linux/build but its combined tests failed; PNG export succeeded and artifacts are uploading. Inspect logs to distinguish repository and UI results. Run #14 (`51576170602`) passed Linux but its ARM job is still queued. The follow-up commit adds clearer restore/conflict previews, exact Int64.max and old-metadata backup coverage, and explicit/demo-safe cloud boundary tests; local validation passes 47 portable tests plus lint/parse/boundary type checks. Push this verified follow-up before starting the next Apple verification; #14 may be superseded while queued. The user has no Apple team and requested local completion with iCloud prepared but disabled. Native/device/signing verification remains pending.
 
 - Phase 1 baseline passed runs #6–8. Phase 2–6 implementation is pushed through `2e42c86`; documentation-only commit `7765c71` was local when this session resumed.
 - Run #9 passed both demo/persisted UI tests and exported 5 real Simulator PNGs. It exposed a failed-save context-cache leak and non-deterministic floating-point distance sums.
 - `a08f8bf` fixed persistence with disposable non-autosaving contexts and deterministic UUID aggregation. Run #10 passed Linux/macOS Swift validation, Simulator build, and all 13 repository tests, including both regressions. UI tests failed with Settings lookup, snapshot/termination/launch timeouts on Intel; the overall run was not green.
 - Runs #11 (`51535255691`) and #12 ARM (`51535295059`) both passed Linux (38 tests) but failed Apple compilation: `NavigationLink(_:systemImage:destination:)` calls were not valid for the selected SDK. This resume fixes all four calls with destination/Label closures; no deployment target change is needed.
 - Phase 3: trip CRUD/detail/search/filter/sort and demo write guard. Phase 4: transaction CRUD, categories, partial trip payouts, commission settlement, separate cash/profit reports, schema v2. Phase 5: seven calendar presets, custom ranges, comparisons, platform/category analytics and checked day/week/month chart groups. Phase 6: vehicles, archival, trip/expense links, atomic maintenance costs, odometers/deadlines and schema v3. These features still need a successful current Apple build/test run.
-- Phase 7/8 implementation is prepared locally; Apple verification is pending. Phase 9 is next. The user confirmed no Apple Developer team: complete local functionality, prepare iCloud for later, and leave actual signing/account/device checks accurately pending.
+- Phase 7/8 implementation is prepared locally; Apple verification is pending. Phase 9 automated QA is prepared. The user confirmed no Apple Developer team: complete local functionality, prepare iCloud for later, and leave actual signing/account/device checks accurately pending.
 
 ## Scheduling correction
 
@@ -23,7 +23,7 @@ Local heartbeat `8b4d2f7b-7509-4604-a74e-117f1ef90d61` targets this chat. It was
 
 - WSL Swift 6.2.3: `/home/docong/.local/share/driverledger-swift`.
 - Ubuntu 26 compatibility libraries: `/home/docong/.local/share/driverledger-swift-compat`.
-- Ignored `build/validate_local.sh` sets PATH/LD_LIBRARY_PATH, formats and runs `scripts/validate_swift.sh`; the current 45 portable tests, lint/parse and boundary type checks pass.
+- Ignored `build/validate_local.sh` sets PATH/LD_LIBRARY_PATH, formats and runs `scripts/validate_swift.sh`; the current 47 portable tests, lint/parse and boundary type checks pass.
 - `.gitattributes` enforces LF for Swift/Bash/YAML/project/docs. Apple build and tests use the shared Xcode project and CI; maintain all new app source references.
 - Simulator tests are serial, preboot the chosen device and have 600s default / 900s maximum test allowances. UI tests now stop on the first failed assertion. The CI job cap is 45 minutes.
 - Ignored `build/github_ci.py` uses Git credential manager in memory and strips Authorization on external redirects. Never print credentials. Use `python -X utf8` on Windows.

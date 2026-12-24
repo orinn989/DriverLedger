@@ -1,9 +1,9 @@
 @preconcurrency import AVFoundation
 import Observation
 @preconcurrency import Speech
-/// Apple's audio recognition request supports appending buffers from the audio callback thread.
 import SwiftUI
 
+/// Apple's audio recognition request supports appending buffers from the audio callback thread.
 private final class RecognitionBufferSink: @unchecked Sendable {
   let request: SFSpeechAudioBufferRecognitionRequest
   init(_ request: SFSpeechAudioBufferRecognitionRequest) { self.request = request }
