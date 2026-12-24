@@ -15,6 +15,8 @@ scripts/validate_swift.sh
 
 Linux executes lint, Swift source parsing, portable XCTest, and type-checking for platform-independent app files. The checked-in project can be edited and inspected as text on Linux. Apple SDK linking and Simulator execution go through Xcode on the hosted macOS workflow or a Mac.
 
+On Windows, WSL can run the same checks. Use the Ubuntu 24.04 Swift 6.2.3 toolchain and its documented dependencies; the local WSL Ubuntu 26 environment also needs compatible libxml2/ICU libraries for that toolchain. The repository's `.gitattributes` keeps Swift, shell scripts and workflow files on LF line endings so Linux lint and Bash work after Windows checkouts. The hosted Linux job remains the reproducible reference environment.
+
 ## macOS
 
 Install Xcode 16 or newer and an iOS Simulator runtime. The Swift package targets macOS 14 or newer for host-side verification and the app targets iOS 17 or newer. Select Xcode as the active developer directory and finish Xcode's first-launch setup. Open `DriveLedger.xcodeproj` and select the shared **DriveLedger** scheme. See [Build and signing](BUILD_IOS.md) for the scripts and plugin workflow.
