@@ -1,5 +1,7 @@
 @preconcurrency import CoreLocation
-import MapKit
+// MapKit's async search response lacks Sendable annotations in some SDKs.
+// Search results are consumed only on the main actor by this sheet.
+@preconcurrency import MapKit
 import Observation
 import SwiftUI
 
