@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
   @Binding var demoEnabled: Bool
+  var cloudConfigured = false
 
   var body: some View {
     Form {
@@ -43,10 +44,12 @@ struct SettingsView: View {
           } label: {
             Label("Sao lưu và khôi phục", systemImage: "externaldrive")
           }
-          NavigationLink {
-            CloudSyncSettingsView()
-          } label: {
-            Label("Đồng bộ iCloud", systemImage: "icloud")
+          if cloudConfigured {
+            NavigationLink {
+              CloudSyncSettingsView()
+            } label: {
+              Label("Đồng bộ iCloud", systemImage: "icloud")
+            }
           }
         }
         NavigationLink {

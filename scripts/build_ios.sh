@@ -27,13 +27,25 @@ case "$mode" in
             DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_IDENTIFIER" \
             CODE_SIGN_STYLE=Automatic archive "$@"
         ;;
+    unsigned-ipa)
+        archive_path="${ARCHIVE_PATH:-build/DriveLedger-unsigned.xcarchive}"
+        ipa_path="${IPA_PATH:-build/ipa/DriveLedger-unsigned.ipa}"
+        mkdir -p "$(dirname "$archive_path")" "$(dirname "$ipa_path")"
+        xcodebuild -project DriveLedger.xcodeproj -scheme DriveLedger \
+            -configuration Release -destination 'generic/platform=iOS' -sdk iphoneos \
+            -derivedDataPath "${DERIVED_DATA_PATH:-DerivedData}" -archivePath "$archive_path" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= \
+            archive "$@"
+        python3 scripts/package_unsigned_ipa.py \
+            "$archive_path/Products/Applications/DriveLedger.app" "$ipa_path"
+        ;;
     export)
         : "${EXPORT_OPTIONS_PLIST:?Set EXPORT_OPTIONS_PLIST to the distribution options plist from Xcode}"
         xcodebuild -exportArchive -archivePath "${ARCHIVE_PATH:-build/DriveLedger.xcarchive}" \
             -exportOptionsPlist "$EXPORT_OPTIONS_PLIST" -exportPath "${EXPORT_PATH:-build/export}" "$@"
         ;;
     *)
-        echo "Usage: scripts/build_ios.sh [simulator|archive|export] [xcodebuild arguments]" >&2
+        echo "Usage: scripts/build_ios.sh [simulator|unsigned-ipa|archive|export] [xcodebuild arguments]" >&2
         exit 2
         ;;
 esac

@@ -74,7 +74,7 @@ struct AppCoordinator: View {
       .tag(AppTab.reports)
 
       NavigationStack {
-        SettingsView(demoEnabled: $demoEnabled)
+        SettingsView(demoEnabled: $demoEnabled, cloudConfigured: ledger.cloudConfigured)
           .navigationTitle("Cá nhân")
       }
       .tabItem { Label("Cá nhân", systemImage: "person.crop.circle") }

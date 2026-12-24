@@ -12,3 +12,5 @@ xcuserdata/
 *.p12
 *.p8
 .env
+__pycache__/
+*.pyc

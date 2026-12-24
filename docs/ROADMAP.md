@@ -13,6 +13,8 @@
 | 8 | CloudKit, local-first sync, reconciliation and portable backup |
 | 9 | Accessibility and performance QA, physical-device testing, release signing and requested store assets |
 
+Personal-install scope clarified by the user: no iCloud/CloudKit or paid Apple Developer account is required. Deliver a real iPhoneOS unsigned Release IPA from GitHub Actions for local signing/installing with Sideloadly. Keep iOS 17/Swift 6, offline data and backup; keep the optional cloud adapter disabled and its Settings link hidden. Paid signing/App Store work and production CloudKit activation are outside this requested delivery. See [SIDELOADLY.md](SIDELOADLY.md).
+
 ## Validation checkpoint — 2026-12-24
 
 Phase 1 is complete against its roadmap scope. [iOS CI run #6](https://github.com/orinn989/DriverLedger/actions/runs/51271664160) at commit `02cc7d6` succeeded after the Simulator smoke test fix. The Swift package, shared project, native five-tab UI, demo isolation, portable tests and read-only screens are in place.

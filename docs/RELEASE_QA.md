@@ -1,6 +1,6 @@
 # Release QA and remaining device checks
 
-The app keeps iOS 17 and Swift 6. The user requested local completion and deferred iCloud activation until an Apple Developer team is available. A Release Simulator build is an unsigned compilation check, not a signed archive or App Store release.
+The app keeps iOS 17 and Swift 6. The user wants installation on their own phone using Sideloadly, has no iCloud/CloudKit or paid Apple Developer account, and does not require App Store distribution. The separate IPA workflow archives Release for iPhoneOS and packages an unsigned IPA for local re-signing; see [SIDELOADLY.md](SIDELOADLY.md). A Release Simulator build remains a separate compilation check and cannot be installed on a phone.
 
 ## Automated evidence
 
@@ -22,7 +22,7 @@ Presentation preparation runs on a dedicated actor, including reusable current/p
 | Data durability | Airplane mode edits, crash/relaunch, valid/invalid import, stale preview, export recovery file | Automated coverage plus device acceptance pending |
 | Native capabilities | Speech permission denial/interruption, map search and location denial, notification opt-in/edit/delete, auth cancel/background lock | See DEVICE_FEATURES.md; pending hardware |
 | CloudKit | Two-device offline/concurrent/account-switch tests after enabling registered container | Deferred per user; see BACKUP_AND_SYNC.md |
-| Signing | Final Bundle ID, Apple team, signed archive/export and installation | No team available |
-| Store | Production icon/screenshots, privacy policy/support URLs, description, age rating and App Store privacy answers matching enabled features | Owner/account decisions pending |
+| Personal installation | Unsigned iPhoneOS IPA from Actions, re-sign/install/refresh locally with Sideloadly | IPA CI prepared; actual phone installation pending |
+| Store distribution | Paid team, signed distribution, metadata and privacy declarations | Outside the user's personal-install scope |
 
 The privacy manifest declares app-scoped UserDefaults use and no tracking. Review App Store privacy answers against the final speech/Maps/iCloud configuration and actual transmission behavior before submission. Simulator PNGs are test artifacts; choose and capture production store screenshots only after successful visual review. Never include personal ledgers in screenshots or CI fixtures.

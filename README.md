@@ -12,6 +12,8 @@ Under **Cá nhân → Phương tiện**, manage vehicles, odometers, maintenance
 
 Trip route entry supports explicit Vietnamese speech and map lookup. Settings offers CSV reports, full JSON backup/restore and optional device authentication. Local data works offline. iCloud is prepared but disabled until a registered container and Apple signing team are configured; see [Backup and sync](docs/BACKUP_AND_SYNC.md). Device/release checks are tracked in [Release QA](docs/RELEASE_QA.md).
 
+For personal installation, GitHub Actions **iPhone IPA for Sideloadly** builds an unsigned Release IPA for a real iPhone. Download its **DriveLedger-unsigned-iPhone** artifact and sign/install locally using Sideloadly and a free Apple ID. DriveLedger needs no iCloud account or paid Developer team for this local workflow. See [Cài bằng Sideloadly](docs/SIDELOADLY.md).
+
 ## Development
 
 On Linux with Swift 6 and swift-format:

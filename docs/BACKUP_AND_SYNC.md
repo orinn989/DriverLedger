@@ -1,6 +1,6 @@
 # Backup and optional iCloud sync
 
-The user has no Apple Developer team yet and requested a complete local app with iCloud configuration prepared for later. The default target has no CloudKit entitlement or container identifier. Local writes, reports and backup require neither iCloud nor network access.
+The user wants a complete local app installed through Sideloadly, without iCloud/CloudKit or a paid Apple Developer account. The default target has no CloudKit entitlement or container identifier and hides the cloud settings link. Local writes, reports and backup require neither iCloud nor network access. The optional adapter below is retained for a future opt-in build and is outside the required personal-install scope.
 
 ## JSON backup
 

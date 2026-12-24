@@ -1,0 +1,44 @@
+name: iPhone IPA for Sideloadly
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'DriveLedger/**'
+      - 'Sources/**'
+      - 'DriveLedger.xcodeproj/**'
+      - 'Package.swift'
+      - 'scripts/build_ios.sh'
+      - 'scripts/package_unsigned_ipa.py'
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: Build unsigned iPhone IPA
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Identify Xcode
+        run: xcodebuild -version
+      - name: Validate IPA packaging rules
+        run: python3 scripts/test_package_unsigned_ipa.py
+      - name: Archive for physical iPhone and package IPA
+        run: scripts/build_ios.sh unsigned-ipa
+      - name: Upload IPA for local signing with Sideloadly
+        uses: actions/upload-artifact@v6
+        with:
+          name: DriveLedger-unsigned-iPhone
+          path: build/ipa/DriveLedger-unsigned.*
+          if-no-files-found: error
+      - name: Explain the artifact
+        run: |
+          echo 'Download **DriveLedger-unsigned-iPhone**, extract the ZIP, and open the .ipa in Sideloadly on your own computer. This is an unsigned Release iPhoneOS build with iCloud disabled; no Apple credentials or signing keys were used by Actions. Build/test and accessibility results are in the separate iOS CI workflow.' >> "$GITHUB_STEP_SUMMARY"

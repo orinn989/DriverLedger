@@ -42,6 +42,10 @@ Open the exact URL printed by the helper in the Codex in-app browser and verify 
 
 ## Signed archive and export
 
+For the user's personal iPhone, use the unsigned device artifact from **iPhone IPA for Sideloadly**. It needs no paid Apple Developer team or CI signing secrets. See [Sideloadly installation](SIDELOADLY.md). `scripts/build_ios.sh unsigned-ipa` builds a Release iPhoneOS archive and packages `build/ipa/DriveLedger-unsigned.ipa`; a Simulator app cannot be installed this way. The workflow uploads the IPA, version metadata and checksum separately from Simulator test artifacts.
+
+The signed archive/export commands below are optional future distribution paths and are not required for the personal Sideloadly build.
+
 Choose a registered bundle ID, sign in to Xcode with the corresponding Apple Developer team, and configure automatic signing for that ID. The repository uses `com.driveledger.app` for simulator development.
 
 ```bash
